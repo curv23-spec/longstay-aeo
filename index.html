@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Longstay AEO · 장기숙박 호스트를 위한 AI 노출 진단</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{
+  --ink:#15171C; --ink2:#3A3E46; --mu:#71767F; --mu2:#A3A8B0;
+  --line:#E6E7EA; --line2:#F0F1F3; --bg:#FFFFFF; --side:#F7F7F8;
+  --ac:#2F54EB; --ac-bg:#EDF1FE;
+  --pos:#18794E; --pos-bg:#E7F4EC; --neg:#C2352F; --neg-bg:#FBEAEA; --warn:#A15C07; --warn-bg:#FDF2E2;
+  --r:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:"Pretendard Variable",Pretendard,-apple-system,"Malgun Gothic",sans-serif;color:var(--ink);background:var(--bg);font-size:14px;line-height:1.55;word-break:keep-all;-webkit-font-smoothing:antialiased;font-feature-settings:"tnum"}
+button,input{font:inherit;color:inherit;background:none;border:0}
+button{cursor:pointer}
+a{color:inherit;text-decoration:none}
+::selection{background:var(--ac-bg)}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px;border-radius:4px}
+
+/* ---------- 0. 입력 · 검수 ---------- */
+.start{display:none;min-height:100vh;padding:28px 40px}
+body.intro .start{display:block}
+body.intro .app{display:none}
+.start .brand{padding:0}
+.start-in{max-width:640px;margin:16vh auto 0}
+.start h1{font-size:28px;line-height:1.4;margin-top:10px}
+.start .lede{margin-top:12px}
+.field{display:flex;align-items:center;gap:8px;margin-top:32px;border:1px solid var(--line);border-radius:12px;padding:6px 6px 6px 16px;transition:border-color .15s}
+.field:focus-within{border-color:var(--ink)}
+.field.err{border-color:var(--neg)}
+.field input{flex:1;min-width:0;height:44px;font-size:15px;outline:0}
+.field input::placeholder{color:var(--mu2)}
+.btn{height:44px;padding:0 18px;border-radius:8px;background:var(--ink);color:#fff;font-weight:650;white-space:nowrap}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.sm{height:38px;padding:0 16px;font-size:13.5px}
+.msg{font-size:12.5px;margin-top:8px;min-height:20px;color:var(--mu)}
+.msg.err{color:var(--neg)}
+.samples{margin-top:22px}
+.samples .t{font-size:12px;color:var(--mu);font-weight:600;margin-bottom:8px}
+.samples button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:11px 0;border-top:1px solid var(--line2);font-size:13.5px;color:var(--ink2)}
+.samples button:last-child{border-bottom:1px solid var(--line2)}
+.samples button:hover{color:var(--ink)}
+.samples button small{margin-left:auto;font-size:12px;color:var(--mu)}
+.check{margin-top:12px;border:1px solid var(--line);border-radius:12px}
+.check > div{display:grid;grid-template-columns:20px 1fr auto;gap:12px;align-items:center;padding:14px 18px;border-top:1px solid var(--line2);font-size:14px;color:var(--mu2)}
+.check > div:first-child{border-top:0}
+.check > div.run,.check > div.ok,.check > div.no{color:var(--ink)}
+.check .ic{width:10px;height:10px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--line);justify-self:center}
+.check .run .ic{box-shadow:inset 0 0 0 2px var(--ac);animation:pulse 1s ease-in-out infinite}
+.check .ok .ic{background:var(--pos);box-shadow:none}
+.check .no .ic{background:var(--neg);box-shadow:none}
+.check .v{font-size:13px;font-weight:600}
+.check .ok .v{color:var(--pos)} .check .no .v{color:var(--neg)}
+@keyframes pulse{50%{opacity:.35}}
+
+/* modal (custom) */
+.dim{position:fixed;inset:0;background:rgba(21,23,28,.42);display:none;align-items:center;justify-content:center;padding:20px;z-index:20}
+.dim.on{display:flex}
+.modal{width:100%;max-width:440px;background:#fff;border-radius:14px;padding:26px 26px 22px;box-shadow:0 12px 40px rgba(21,23,28,.18)}
+.modal .tag{margin-bottom:12px}
+.modal h2{font-size:18px;line-height:1.45}
+.modal p{font-size:13.5px;color:var(--ink2);margin-top:8px}
+.modal .why{margin-top:16px;border-top:1px solid var(--line2)}
+.modal .why div{display:flex;justify-content:space-between;gap:12px;font-size:13px;padding:9px 0;border-bottom:1px solid var(--line2)}
+.modal .why span{color:var(--mu)}
+.modal .act-row{display:flex;justify-content:flex-end;margin-top:20px}
+.modal.wide{max-width:720px;max-height:min(84vh,860px);display:flex;flex-direction:column;padding:0}
+.m-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:22px 26px 16px;border-bottom:1px solid var(--line)}
+.m-head p{margin-top:2px;font-size:12.5px;color:var(--mu)}
+.x{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--mu);flex:none}
+.x:hover{background:var(--line2);color:var(--ink)}
+.m-body{overflow-y:auto;padding:4px 26px 12px;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#D5D8DD transparent}
+.m-body::-webkit-scrollbar{width:6px}.m-body::-webkit-scrollbar-thumb{background:#D5D8DD;border-radius:3px}
+.pp{padding:18px 0;border-top:1px solid var(--line2)}
+.pp:first-child{border-top:0}
+.pp .hd{display:flex;align-items:baseline;gap:10px}
+.pp .no{font-size:12px;font-weight:700;color:var(--mu2);width:18px;flex:none}
+.pp h3{font-size:15px;font-weight:700;line-height:1.45}
+.pp .hd .tag{margin-left:auto}
+.pp .by{font-size:12px;color:var(--mu);margin:2px 0 10px 28px}
+.pp dl{display:grid;grid-template-columns:72px 1fr;gap:6px 12px;margin-left:28px;font-size:13px;line-height:1.65}
+.pp dt{color:var(--mu);font-size:12px;padding-top:1px}
+.pp dd{color:var(--ink2)}
+.pp dd b{color:var(--ink);font-weight:650}
+.icon-btn{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 10px 0 9px;border:1px solid var(--line);border-radius:8px;color:var(--ink2);transition:border-color .15s}
+.icon-btn:hover{border-color:var(--ink);color:var(--ink)}
+.icon-btn .c{font-size:11px;font-weight:650;background:var(--line2);color:var(--mu);border-radius:10px;padding:0 6px}
+
+/* ---------- shell ---------- */
+.app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+.side{background:var(--side);border-right:1px solid var(--line);position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:20px 12px}
+.brand{display:flex;align-items:baseline;gap:6px;padding:0 10px 22px}
+.brand b{font-size:17px;font-weight:800;letter-spacing:-.02em}
+.brand i{font-style:normal;font-size:11px;font-weight:700;color:var(--ac);letter-spacing:.04em}
+.nav-label{font-size:11px;color:var(--mu2);font-weight:600;padding:14px 10px 6px}
+.nav a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;color:var(--ink2);font-weight:500}
+.nav a:hover{background:#EEEFF1}
+.nav a.on{background:#fff;color:var(--ink);font-weight:650;box-shadow:inset 0 0 0 1px var(--line)}
+.nav a .c{margin-left:auto;font-size:11px;font-weight:600;color:var(--mu);background:#ECEDEF;border-radius:10px;padding:0 7px}
+.nav a.on .c{background:var(--ac-bg);color:var(--ac)}
+.listing{margin-top:auto;border-top:1px solid var(--line);padding:16px 10px 4px;font-size:12px;color:var(--mu)}
+.listing b{display:block;color:var(--ink);font-size:13px;font-weight:650;margin-bottom:2px}
+.listing .ok{color:var(--pos);font-weight:600}
+.listing a{display:inline-block;margin-top:12px;font-size:12.5px;font-weight:600;color:var(--ink2)}
+.listing a:hover{color:var(--ac)}
+.main{min-width:0}
+.top{height:56px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:16px;padding:0 40px;position:sticky;top:0;background:rgba(255,255,255,.94);backdrop-filter:blur(6px);z-index:5}
+.crumb{font-size:13px;color:var(--mu)}
+.crumb b{color:var(--ink);font-weight:600}
+.crumb span{margin:0 6px;color:var(--mu2)}
+.scope{margin-left:auto;font-size:12px;color:var(--mu)}
+.tag{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:6px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.tag.ex{background:var(--warn-bg);color:var(--warn)}
+.tag.pos{background:var(--pos-bg);color:var(--pos)}
+.tag.neg{background:var(--neg-bg);color:var(--neg)}
+.tag.ac{background:var(--ac-bg);color:var(--ac)}
+.tag.mu{background:var(--line2);color:var(--mu)}
+.page{display:none;padding:36px 40px 80px;max-width:1120px}
+.page.on{display:block}
+
+/* weak point tabs */
+.tabs{display:flex;gap:28px;margin:-36px -40px 32px;padding:0 40px;border-bottom:1px solid var(--line);position:sticky;top:56px;background:rgba(255,255,255,.96);z-index:4}
+.tabs a{display:flex;align-items:center;gap:8px;padding:15px 0 13px;font-weight:600;color:var(--mu);box-shadow:inset 0 -2px 0 transparent}
+.tabs a:hover{color:var(--ink)}
+.tabs a.on{color:var(--ink);box-shadow:inset 0 -2px 0 var(--ink)}
+.tabs a .c{font-size:11px;font-weight:650;background:var(--line2);color:var(--mu);border-radius:10px;padding:0 7px}
+.tabs a.on .c{background:var(--neg-bg);color:var(--neg)}
+.panel{display:none}.panel.on{display:block}
+
+/* ---------- type ---------- */
+.eyebrow{font-size:12px;font-weight:600;color:var(--mu)}
+h1{font-size:24px;line-height:1.45;font-weight:700;letter-spacing:-.02em;margin-top:6px;max-width:860px}
+mark{background:none;color:inherit;border-radius:4px;padding:0 3px}
+mark.p{background:var(--pos-bg);color:var(--pos)}
+mark.n{background:var(--neg-bg);color:var(--neg)}
+.lede{color:var(--ink2);margin-top:10px;max-width:760px}
+h2{font-size:15px;font-weight:700;letter-spacing:-.01em}
+.sub{font-size:12.5px;color:var(--mu);margin-top:2px}
+.sec{margin-top:40px}
+.sec-h{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:14px}
+.note{font-size:12px;color:var(--mu);margin-top:10px}
+
+/* ---------- blocks ---------- */
+.box{border:1px solid var(--line);border-radius:var(--r);background:#fff}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);margin-top:28px}
+.kpi{padding:20px 22px;border-left:1px solid var(--line)}
+.kpi:first-child{border-left:0}
+.kpi .l{font-size:12.5px;color:var(--mu);font-weight:500}
+.kpi .v{font-size:30px;font-weight:700;letter-spacing:-.03em;margin-top:4px;line-height:1.2}
+.kpi .v small{font-size:15px;font-weight:600;color:var(--mu);margin-left:2px}
+.kpi .d{font-size:12px;color:var(--mu);margin-top:4px}
+.kpi .ba{display:flex;align-items:center;gap:8px;margin-top:6px}
+.arrow{color:var(--mu2)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.grid-35{display:grid;grid-template-columns:5fr 7fr;gap:20px}
+.grid-35.start-a{align-items:start}
+.pad{padding:20px 22px}
+.row-bar{display:grid;grid-template-columns:150px 1fr 54px;align-items:center;gap:12px;padding:7px 0}
+.row-bar .lb{font-size:13px;color:var(--ink2)}
+.row-bar .vl{font-size:13px;font-weight:650;text-align:right}
+.row-bar.cmpb{grid-template-columns:150px 1fr 48px 36px}
+.row-bar .ps{font-size:12px;color:var(--mu);text-align:right}
+.track{height:8px;border-radius:4px;background:var(--line2);position:relative;overflow:hidden}
+.fill{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--ink)}
+.fill.ac{background:var(--ac)} .fill.mu{background:#C9CCD2} .fill.pos{background:var(--pos)} .fill.neg{background:var(--neg)}
+.me{font-weight:700;color:var(--ac)}
+.stack{display:flex;height:28px;border-radius:6px;overflow:hidden;gap:2px}
+.stack div{display:flex;align-items:center;padding:0 8px;font-size:11.5px;font-weight:600;color:#fff;white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:16px;margin-top:10px;font-size:12px;color:var(--mu)}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}
+
+table{width:100%;border-collapse:collapse}
+th{font-size:12px;font-weight:600;color:var(--mu);text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+td{font-size:13px;padding:12px;border-bottom:1px solid var(--line2);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+td.r,th.r{text-align:right}
+tr.hl td{background:#FAFBFF}
+
+.list > div{display:grid;gap:18px;padding:18px 22px;border-top:1px solid var(--line2)}
+.list > div:first-child{border-top:0}
+
+/* dashboard → weak point entry */
+.wp{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.wp a{display:block;padding:20px 22px;border:1px solid var(--line);border-radius:var(--r);transition:border-color .15s}
+.wp a:hover{border-color:var(--ink)}
+.wp .h{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700}
+.wp .h .tag{margin-left:auto}
+.wp p{font-size:13px;color:var(--mu);margin-top:6px}
+.wp .go{display:block;font-size:12.5px;font-weight:650;color:var(--ink2);margin-top:14px}
+.wp a:hover .go{color:var(--ac)}
+
+/* peer matrix + hypothesis rows */
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%}
+.dot.f{background:var(--ac)} .dot.h{background:#fff;box-shadow:inset 0 0 0 2px var(--ac)}
+.dot.x{background:var(--neg)} .dot.hx{background:#fff;box-shadow:inset 0 0 0 2px var(--neg)}
+.peer th,.peer td{text-align:center}
+.peer th:first-child,.peer td:first-child{text-align:left}
+.peer td:first-child b{display:block;font-size:13px;font-weight:600}
+.peer td:first-child small{font-size:11.5px;color:var(--mu)}
+.peer .mecol{background:#FAFBFF}
+.peer th.mecol{color:var(--ac)}
+.hyp{grid-template-columns:200px 1fr 1.15fr}
+.hyp .id{font-size:12px;font-weight:700;color:var(--mu)}
+.hyp h3{font-size:14.5px;font-weight:650;margin:2px 0 8px;line-height:1.45}
+.ev{font-size:12.5px;color:var(--ink2)}
+.ev b{font-weight:700;color:var(--ink)}
+.ev p+p{margin-top:5px}
+.ev .gap{margin-top:8px;color:var(--neg);font-weight:600}
+.fix{border-left:2px solid var(--ac);padding-left:14px}
+.fix.off{border-color:var(--line)}
+.fix .k{font-size:11.5px;font-weight:650;color:var(--ac);margin-bottom:4px}
+.fix.off .k{color:var(--mu)}
+.fix ul{list-style:none}
+.fix li{font-size:13px;padding:2px 0 2px 12px;position:relative}
+.fix li::before{content:"";position:absolute;left:0;top:11px;width:5px;height:1px;background:var(--mu2)}
+.mini{display:grid;grid-template-columns:60px 1fr 46px;gap:8px;align-items:center;font-size:12px;color:var(--mu);margin-top:5px}
+.mini .vl{text-align:right;color:var(--ink);font-weight:650}
+
+/* AI weakness */
+.quote{font-size:17px;line-height:1.8;font-weight:500;letter-spacing:-.01em}
+.quote .w{background:var(--neg-bg);border-radius:4px;padding:1px 4px}
+.quote sup{font-size:10px;font-weight:700;color:var(--neg);margin-left:2px}
+.wk{grid-template-columns:40px 1fr 1fr}
+.wk .no{font-size:12px;font-weight:700;color:var(--neg);padding-top:2px}
+.wk h3{font-size:14.5px;font-weight:650;line-height:1.45}
+.wk .src{font-size:12px;color:var(--mu);margin-top:6px}
+.sev{display:flex;gap:3px;margin-top:8px}
+.sev i{width:16px;height:4px;border-radius:2px;background:var(--line)}
+.sev i.on{background:var(--neg)}
+.pass{display:flex;flex-wrap:wrap;gap:8px}
+.pass span{font-size:12.5px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;color:var(--ink2)}
+.pass span::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--pos);margin-right:8px;vertical-align:1px}
+
+/* report */
+.sum{display:flex;flex-wrap:wrap;gap:24px;margin-top:22px;font-size:13px;color:var(--mu)}
+.sum b{font-size:20px;color:var(--ink);font-weight:700;margin-right:4px;letter-spacing:-.02em}
+.act{display:grid;grid-template-columns:28px 1fr auto;gap:16px;padding:18px 22px;border-top:1px solid var(--line2);align-items:start}
+.act:first-child{border-top:0}
+.act .no{font-size:12px;font-weight:700;color:var(--mu);padding-top:2px}
+.act h3{font-size:14.5px;font-weight:650;line-height:1.45}
+.act .why{font-size:12.5px;color:var(--mu);margin-top:4px}
+.act .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.imp{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.imp .ln{width:44px;height:2px;background:linear-gradient(90deg,var(--neg),var(--pos));border-radius:1px}
+.imp .t{font-size:11px;color:var(--mu);margin-right:2px}
+.act.hold{opacity:.62}
+.edits td:first-child{width:110px;font-weight:600}
+.edits td.b{color:var(--mu);width:28%}
+.edits td.a{color:var(--ink)}
+.edits td.a::before{content:"→";color:var(--mu2);margin-right:8px}
+
+/* topic dumbbell */
+.db{position:relative;height:18px}
+.db .ln{position:absolute;top:8px;height:2px;background:var(--ac)}
+.db .dt{position:absolute;top:4px;width:10px;height:10px;border-radius:50%;margin-left:-5px}
+.db .dt.a{background:#fff;box-shadow:inset 0 0 0 2px #B9BDC4}
+.db .dt.b{background:var(--ac)}
+.db .base{position:absolute;top:8px;left:0;right:0;height:2px;background:var(--line2)}
+
+/* segmented control (custom) */
+.seg{display:inline-flex;background:var(--line2);border-radius:8px;padding:3px}
+.seg button{padding:5px 12px;border-radius:6px;font-size:12.5px;font-weight:600;color:var(--mu)}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+
+/* sample listing page */
+
+.lp > div{display:grid;grid-template-columns:120px 1fr auto;gap:20px;padding:18px 24px;border-top:1px solid var(--line2);align-items:start}
+.lp > div:first-child{border-top:0}
+.lp .k{font-size:12px;font-weight:600;color:var(--mu);padding-top:2px}
+.lp .c{font-size:14px;line-height:1.7;color:var(--ink2)}
+.lp .c h3{font-size:19px;line-height:1.4;font-weight:700;color:var(--ink);letter-spacing:-.01em}
+.lp .c .meta{font-size:12.5px;color:var(--mu);margin-top:4px}
+.lp .c ul{list-style:none}
+.lp .c li{position:relative;padding-left:12px}
+.lp .c li::before{content:"";position:absolute;left:0;top:11px;width:4px;height:4px;border-radius:50%;background:var(--mu2)}
+.lp .c dl{display:grid;grid-template-columns:96px 1fr;gap:4px 12px}
+.lp .c dt{color:var(--mu)}
+.lp .c q{quotes:"\201C" "\201D"}
+.lp .c .add{background:var(--pos-bg);color:var(--pos);border-radius:3px;padding:0 3px}
+.lp .c .qa+.qa{margin-top:8px}
+.lp .c .qa b{display:block;color:var(--ink);font-weight:600}
+.lp .miss{color:var(--mu2)}
+.lp > div.chg{box-shadow:inset 2px 0 0 var(--pos)}
+.lp .t{display:flex;gap:4px}
+
+/* query scripts */
+.qs{display:grid;grid-template-columns:240px 1fr;min-height:420px}
+.ql{border-right:1px solid var(--line)}
+.ql button{display:block;width:100%;text-align:left;padding:14px 18px;border-top:1px solid var(--line2)}
+.ql button:first-child{border-top:0}
+.ql button.on{background:#FAFBFF;box-shadow:inset 2px 0 0 var(--ac)}
+.ql .tp{font-size:11.5px;color:var(--mu);font-weight:600}
+.ql .q{font-size:13px;margin-top:3px;line-height:1.45;color:var(--ink2)}
+.ql button.on .q{color:var(--ink);font-weight:600}
+.qa-v{padding:22px 26px}
+.qa-v .ask{font-size:15px;font-weight:650;line-height:1.5}
+.qa-v .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.ans{margin-top:18px;padding-top:18px;border-top:1px solid var(--line2);font-size:13.5px;line-height:1.8;color:var(--ink2)}
+.ans .eng{font-size:11.5px;font-weight:700;color:var(--mu);margin-bottom:6px}
+.ans u{text-decoration:none;background:var(--ac-bg);color:var(--ink);border-radius:3px;padding:0 3px}
+.ans .cite{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:4px;background:var(--ink);color:#fff;font-size:10px;font-weight:700;vertical-align:2px;margin-left:2px}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.res > div{background:var(--side);border-radius:8px;padding:12px 14px}
+.res .t{font-size:11.5px;color:var(--mu);font-weight:600}
+.res .v{font-size:14px;font-weight:650;margin-top:2px}
+
+/* trigger matrix */
+.mx th{text-align:center;font-size:11.5px;padding:10px 6px}
+.mx th:first-child{text-align:left}
+.mx td{text-align:center;padding:10px 6px}
+.mx td:first-child{text-align:left;font-size:12.5px;padding-left:12px}
+
+/* compare text */
+.cmp{display:grid;grid-template-columns:1fr 1fr}
+.cmp > div{padding:20px 22px}
+.cmp > div+div{border-left:1px solid var(--line)}
+.cmp .t{font-size:12px;font-weight:650;color:var(--mu);margin-bottom:8px}
+.cmp p,.cmp li{font-size:13.5px;line-height:1.7}
+.cmp ul{list-style:none}
+.cmp li{padding-left:12px;position:relative}
+.cmp li::before{content:"";position:absolute;left:0;top:11px;width:4px;height:4px;border-radius:50%;background:var(--ac)}
+
+.next{margin-top:48px;border-top:1px solid var(--line);padding-top:18px}
+.next a{display:flex;align-items:baseline;gap:12px;font-size:13px;color:var(--mu)}
+.next a b{font-size:15px;color:var(--ink);font-weight:650}
+.next a:hover b{color:var(--ac)}
+.score{display:flex;align-items:center;gap:18px}
+.score svg{flex:none}
+.chk{list-style:none;margin-top:4px}
+.chk li{display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px solid var(--line2)}
+.chk li:last-child{border-bottom:0}
+
+@media (max-width:900px){
+  .start{padding:20px}.start-in{margin-top:10vh}.start h1{font-size:22px}
+  .app{grid-template-columns:minmax(0,1fr);align-content:start}
+  .tbl{overflow-x:auto}.tbl table{min-width:640px}
+  .side{position:sticky;height:auto;flex-direction:row;align-items:center;padding:10px 12px;overflow-x:auto;z-index:6;border-right:0;border-bottom:1px solid var(--line)}
+  .brand{padding:0 10px 0 4px}.nav-label,.listing{display:none}
+  .nav{display:flex;gap:4px}.nav a{white-space:nowrap}.nav a .c{display:none}
+  .top{position:static;padding:0 20px}.scope{display:none}
+  .page{padding:28px 20px 60px}
+  .tabs{margin:-28px -20px 24px;padding:0 20px;top:58px;gap:20px;overflow-x:auto}.tabs a{white-space:nowrap}
+  .kpis{grid-template-columns:1fr 1fr}.kpi:nth-child(3){border-left:0}.kpi:nth-child(n+3){border-top:1px solid var(--line)}
+  .grid2,.grid-35,.cmp,.qs,.wp{grid-template-columns:1fr}
+  .cmp > div+div{border-left:0;border-top:1px solid var(--line)}
+  .ql{border-right:0;border-bottom:1px solid var(--line)}
+  .hyp,.wk{grid-template-columns:1fr}.wk .no{padding:0}
+  .lp > div{grid-template-columns:1fr;gap:6px;padding:16px 18px}
+  .row-bar{grid-template-columns:110px 1fr 48px}
+  .act{grid-template-columns:24px 1fr}.act .imp{grid-column:2}
+  h1{font-size:20px}
+}
+
+/* ---------- v3: 발표 흐름 정합 ---------- */
+.pipe{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:28px;padding-top:16px;border-top:1px solid var(--line2);font-size:12.5px;color:var(--mu);list-style:none}
+.pipe li b{color:var(--ink2);font-weight:650;margin-right:4px}
+.yn{display:inline-flex;align-items:center;height:20px;padding:0 6px;border-radius:5px;font-size:11px;font-weight:600;background:var(--line2);color:var(--mu2)}
+.yn.on{background:var(--ac-bg);color:var(--ac)}
+.qm th,.qm td{text-align:center}
+.qm th:first-child,.qm td:first-child{text-align:left}
+.qm td:first-child small{display:block;font-size:11.5px;color:var(--mu)}
+.qm td .yn+.yn{margin-left:4px}
+.qm td.rt{font-weight:650}
+.geo{display:grid;grid-template-columns:repeat(4,1fr)}
+.geo > div{padding:18px 20px;border-left:1px solid var(--line)}
+.geo > div:first-child{border-left:0}
+.geo i{font-style:normal;font-size:11.5px;font-weight:700;color:var(--mu2)}
+.geo b{display:block;font-size:14px;font-weight:650;margin-top:2px}
+.geo small{display:block;font-size:11.5px;color:var(--mu)}
+.geo p{font-size:12.5px;color:var(--ink2);margin-top:8px}
+.geo .tag{margin-top:10px}
+.rm{display:grid;grid-template-columns:repeat(3,1fr)}
+.rm > div{padding:18px 20px;border-left:1px solid var(--line)}
+.rm > div:first-child{border-left:0}
+.rm .h{font-size:13px;font-weight:700}
+.rm .h small{font-weight:500;color:var(--mu);margin-left:6px}
+.rm ul{list-style:none;margin-top:8px}
+.rm li{font-size:12.5px;color:var(--ink2);padding:2px 0 2px 12px;position:relative}
+.rm li::before{content:"";position:absolute;left:0;top:10px;width:5px;height:1px;background:var(--mu2)}
+.rm .on .h{color:var(--ac)}
+.kpis.k3{grid-template-columns:repeat(3,1fr)}
+.kpi .tg{font-size:12.5px;margin-top:8px;color:var(--ink2)}
+.kpi .tg b{color:var(--pos);font-weight:700}
+.formula{display:grid;grid-template-columns:auto 1fr;gap:10px 18px;align-items:center}
+.formula .k{font-size:12px;font-weight:600;color:var(--mu)}
+.formula .eq{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;font-size:14px;color:var(--mu)}
+.formula .eq b{font-size:20px;color:var(--ink);font-weight:700;letter-spacing:-.02em}
+.formula .eq b.pos{color:var(--pos)}
+.formula .eq small{font-size:11.5px;color:var(--mu);margin-left:2px}
+.tl{display:grid;grid-template-columns:repeat(3,1fr)}
+.tl > div{padding:18px 20px;border-left:1px solid var(--line)}
+.tl > div:first-child{border-left:0}
+.tl i{font-style:normal;font-size:11.5px;font-weight:700;color:var(--ac)}
+.tl b{display:block;font-size:14px;font-weight:650;margin-top:2px}
+.tl p{font-size:12.5px;color:var(--ink2);margin-top:6px}
+.drv td:first-child b{display:block;font-weight:600}
+.drv td:first-child small{font-size:11.5px;color:var(--mu)}
+@media (max-width:900px){
+  .geo,.rm,.tl,.kpis.k3{grid-template-columns:1fr}
+  .geo > div,.rm > div,.tl > div{border-left:0;border-top:1px solid var(--line)}
+  .geo > div:first-child,.rm > div:first-child,.tl > div:first-child{border-top:0}
+  .kpis.k3 .kpi{border-left:0;border-top:1px solid var(--line)}.kpis.k3 .kpi:first-child{border-top:0}
+}
+</style>
+</head>
+<body class="intro">
+
+<!-- ======================= 0. 입력 · 장기숙박 검수 ======================= -->
+<main class="start" id="start">
+  <div class="brand"><b>Longstay</b><i>AEO</i></div>
+  <div class="start-in">
+    <div class="eyebrow">장기숙박 호스트를 위한 AI 검색 노출 진단</div>
+    <h1>“토론토에서 한 달 지낼 곳 추천해줘.”<br>AI의 답변에 <mark class="p">당신의 숙소</mark>는 있나요?</h1>
+    <p class="lede">장기 체류 손님은 이제 숙소를 AI에게 묻습니다. 링크 하나만 넣으면 AI가 내 숙소를 어떻게 소개하는지, 경쟁 장기 숙소보다 먼저 추천받으려면 무엇을 고쳐야 하는지 바로 알려드립니다.</p>
+
+    <form id="urlForm" novalidate autocomplete="off">
+      <label class="field" id="field">
+        <input id="url" type="text" inputmode="url" spellcheck="false" placeholder="숙소 페이지 링크" aria-label="숙소 링크">
+        <button class="btn" id="go" type="submit">내 숙소 진단받기</button>
+      </label>
+      <div class="msg" id="msg" role="status"></div>
+    </form>
+
+    <div id="startBody">
+      <div class="samples">
+        <div class="t">예시 숙소로 해보기</div>
+        <button type="button" data-u="curv23-spec.github.io/longstay-aeo-demo/">Harbourfront 1베드 콘도<small>최소 28박</small></button>
+        <button type="button" data-u="curv23-spec.github.io/longstay-aeo-demo/short/">Harbourfront 스튜디오<small>최소 2박</small></button>
+      </div>
+      <ol class="pipe"><li><b>1</b>숙소 진단</li><li><b>2</b>AEO 처방</li><li><b>3</b>페이지 적용</li><li><b>4</b>성과 피드백</li></ol>
+    </div>
+    <div class="check" id="check" hidden></div>
+  </div>
+</main>
+
+<div class="dim" id="paperDim">
+  <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="pTitle">
+    <div class="m-head">
+      <div><h2 id="pTitle">근거 논문 7편</h2><p>모두 원문 확인 · 숫자는 논문 실험값 · 오른쪽 태그는 연결된 약점</p></div>
+      <button class="x" id="pClose" type="button" aria-label="닫기"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button>
+    </div>
+    <div class="m-body" id="paperList"></div>
+  </div>
+</div>
+
+<div class="dim" id="dim">
+  <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="mTitle" aria-describedby="mDesc">
+    <span class="tag neg">진단 불가</span>
+    <h2 id="mTitle">단기 숙박이 가능한 숙소는 진단할 수 없습니다</h2>
+    <p id="mDesc"></p>
+    <div class="why" id="mWhy"></div>
+    <div class="act-row"><button class="btn sm" id="mClose" type="button">다른 링크 입력</button></div>
+  </div>
+</div>
+
+<div class="app">
+
+<aside class="side">
+  <div class="brand"><b>Longstay</b><i>AEO</i></div>
+  <nav class="nav">
+    <div class="nav-label">1 숙소 진단</div>
+    <a href="#dashboard" data-p="dashboard">분석 대시보드</a>
+    <a href="#weak-peer" data-p="weak">Weak Point<span class="c">11</span></a>
+    <div class="nav-label">2 AEO 처방</div>
+    <a href="#report" data-p="report">최종 분석 리포트</a>
+    <div class="nav-label">3 페이지 적용</div>
+    <a href="#sample" data-p="sample">수정 샘플 페이지</a>
+    <div class="nav-label">4 성과 피드백</div>
+    <a href="#feedback" data-p="feedback">월간 성과 리포트</a>
+  </nav>
+  <div class="listing">
+    <b>Harbourfront 1베드 콘도</b>
+    최소 28박 <span class="ok">· 장기 전용</span><br>시청 1.4km · 1박 CA$95<br>추정 점유일 112일 · 평점 4.71<br>분석일 2026-12-08
+    <br><a href="https://curv23-spec.github.io/longstay-aeo-demo/" target="_blank" rel="noopener">숙소 페이지 ↗</a><br><a href="#start">새 숙소 진단 →</a>
+  </div>
+</aside>
+
+<div class="main">
+  <header class="top">
+    <div class="crumb">리포트<span>/</span>Harbourfront 1베드<span>/</span><b id="crumb">분석 대시보드</b></div>
+    <div class="scope">토픽 6 · 프롬프트 60 · LLM 3 · 답변 180 · 주 1회</div>
+    <span class="tag ex">예시값 · PoC 전</span>
+  </header>
+
+<!-- ======================= 1. 분석 대시보드 ======================= -->
+<section class="page" id="dashboard">
+  <div class="eyebrow">1. 숙소 진단 · ChatGPT · Gemini · Perplexity</div>
+  <h1>동네명을 알고 묻는 사람에게는 <mark class="p">22.2%</mark> 보이지만, 처음 숙소를 찾는 사람에게는 <mark class="n">2.4%</mark>만 보인다.</h1>
+  <p class="lede">1위는 기업형 가구 렌탈입니다. 월 단위 할인과 가구 완비 정보가 정리돼 있어 AI가 인용하기 쉽습니다. 내 숙소는 역세권·대학 근처라는 장점이 있지만, 설명문이 관광지 위주이고 장기 할인과 역까지의 거리·시간이 없습니다.</p>
+
+  <div class="box kpis">
+    <div class="kpi"><div class="l">AI 언급률 · 주간</div><div class="v">8.3<small>%</small></div><div class="d">답변 180개 중 15개 · PoC 기준선</div></div>
+    <div class="kpi"><div class="l">인용률 · 주간</div><div class="v">5.0<small>%</small></div><div class="d">숙소 URL 인용 답변 9개</div></div>
+    <div class="kpi"><div class="l">긍정 비율 · 주간</div><div class="v">73<small>%</small></div><div class="d">언급 15건 중 긍정 11 · 부정 4</div></div>
+    <div class="kpi"><div class="l">동네 포지셔닝 · 월간</div><div class="v">4<small>위</small></div><div class="d">점수 38.5 · 1위 62.0</div></div>
+  </div>
+
+  <div class="sec grid2">
+    <div class="box pad">
+      <h2>질문에 동네명이 있는가</h2>
+      <div class="sub">같은 숙소라도 질문 방식에 따라 노출이 9배 차이 난다</div>
+      <div style="margin-top:14px">
+        <div class="row-bar"><span class="lb">동네명 포함 (54)</span><div class="track"><div class="fill" style="width:22.2%"></div></div><span class="vl">22.2%</span></div>
+        <div class="row-bar"><span class="lb">동네명 없음 (126)</span><div class="track"><div class="fill neg" style="width:2.4%"></div></div><span class="vl">2.4%</span></div>
+      </div>
+      <h2 style="margin-top:24px">구매 단계별 언급률</h2>
+      <div style="margin-top:8px">
+        <div class="row-bar"><span class="lb">탐색 · 어디가 좋을까</span><div class="track"><div class="fill mu" style="width:3.3%"></div></div><span class="vl">3.3%</span></div>
+        <div class="row-bar"><span class="lb">평가 · 비교해줘</span><div class="track"><div class="fill" style="width:15%"></div></div><span class="vl">15.0%</span></div>
+        <div class="row-bar"><span class="lb">결정 · 어디로 할까</span><div class="track"><div class="fill mu" style="width:6.7%"></div></div><span class="vl">6.7%</span></div>
+      </div>
+    </div>
+    <div class="box pad">
+      <h2>같은 답변에 함께 나온 경쟁 장기숙박</h2>
+      <div class="sub">노출률 · 오른쪽 회색은 긍정 비율</div>
+      <div style="margin-top:14px" id="compBars"></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h"><div><h2>질문 단위 측정</h2><div class="sub">1회 실행 = 질문 1 × LLM 1. 60개 질문마다 언급·인용을 따로 기록해 숙소 지표로 합칩니다 · 3개 예시</div></div></div>
+    <div class="box tbl"><table class="qm"><thead><tr><th>질문</th><th>ChatGPT</th><th>Gemini</th><th>Perplexity</th><th>언급률</th><th>인용률</th></tr></thead><tbody id="qmRows"></tbody></table></div>
+  </div>
+
+  <div class="sec grid-35">
+    <div class="box pad">
+      <h2>AI 노출 진단 점수</h2>
+      <div class="sub">키워드 · 수치 · 시설 · 리뷰 가중합</div>
+      <div class="score" style="margin-top:16px">
+        <svg width="96" height="96" viewBox="0 0 96 96" aria-label="진단 점수 42점"><circle cx="48" cy="48" r="40" fill="none" stroke="#F0F1F3" stroke-width="8"/><circle cx="48" cy="48" r="40" fill="none" stroke="#C2352F" stroke-width="8" stroke-linecap="round" stroke-dasharray="105.6 251.3" transform="rotate(-90 48 48)"/><text x="48" y="53" text-anchor="middle" font-size="24" font-weight="700" fill="#15171C">42</text></svg>
+        <ul class="chk" style="flex:1">
+          <li><span>장기 수요 키워드</span><span class="tag neg">없음</span></li>
+          <li><span>거리·시간 수치</span><span class="tag neg">없음</span></li>
+          <li><span>생활형 시설 표기</span><span class="tag neg">누락</span></li>
+          <li><span>리뷰 신호</span><span class="tag mu">보통</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="box pad">
+      <h2>답변 노출 신호</h2>
+      <div class="sub">답변 180건을 언급·인용 여부로 나눔</div>
+      <div class="stack" style="margin-top:18px">
+        <div style="flex:7;background:var(--ac)">7</div>
+        <div style="flex:8;background:#7B93F0">8</div>
+        <div style="flex:2;background:var(--ink)">2</div>
+        <div style="flex:163;background:#E1E3E7;color:var(--mu)">미노출 163</div>
+      </div>
+      <div class="legend"><span><i style="background:var(--ac)"></i>노출 · 언급+인용</span><span><i style="background:#7B93F0"></i>SEO 갭 · 언급만</span><span><i style="background:var(--ink)"></i>AEO 갭 · 인용됐지만 추천 안 됨</span></div>
+      <p class="note">언급만 되고 인용되지 않은 8건은 AI가 숙소를 알지만 근거 페이지로 쓰지 않은 경우입니다. 설명문에 확인 가능한 사실을 넣으면 인용으로 바뀔 여지가 큽니다.</p>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h"><div><h2>발견된 Weak Point 11개</h2><div class="sub">두 기준으로 나눠 봅니다</div></div></div>
+    <div class="wp">
+      <a href="#weak-peer"><div class="h">타 장기숙박 대비<span class="tag neg">4</span></div><p>장기 게스트가 보는 신호(할인 · 생활시설 · 학생 수요 · 역세권) 중 이 숙소 페이지에 없는 것</p><span class="go">확인하기 →</span></a>
+      <a href="#weak-ai"><div class="h">AI 알고리즘 분석<span class="tag neg">7</span></div><p>GEO 4대 원칙과 AI 검색 논문 7편의 인용 원리로 본 설명문의 약점</p><span class="go">확인하기 →</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 2. Weak Point (상단 탭) ======================= -->
+<section class="page" id="weak">
+  <nav class="tabs" aria-label="Weak Point 기준">
+    <a href="#weak-peer" data-t="peer">타 장기숙박 대비 Weak Point<span class="c">4</span></a>
+    <a href="#weak-ai" data-t="ai">AI 알고리즘 분석 Weak Point<span class="c">7</span></a>
+  </nav>
+
+  <!-- 2-A 타 장기숙박 대비 -->
+  <div class="panel" id="p-peer">
+    <div class="eyebrow">토론토 장기 4,793개 vs 단기 7,918개 리스팅 · 리뷰 텍스트 · 대학 좌표 분석</div>
+    <h1>장기 게스트는 생활시설 · 학생 수요 · 교통 접근성을 본다. 이 숙소는 셋 다 갖췄지만 <mark class="n">페이지에 쓰지 않았다</mark>.</h1>
+    <p class="lede">28박 이상 할인율도 표기되지 않았습니다. 장기는 단가가 낮아 결국 공실을 얼마나 줄이느냐의 싸움이고, 그 시작은 장기 게스트에게 발견되는 것입니다. 비교 기준은 소비자 분석에서 검증되었거나 유의했던 가설만 씁니다.</p>
+
+    <div class="sec">
+      <div class="sec-h"><div><h2>같은 답변에 나온 장기숙박과 비교</h2><div class="sub">● 있음 · ◐ 일부 · 빈칸 없음 · 빨강은 내 숙소에 빠진 신호 · 경쟁 숙소 값은 예시</div></div></div>
+      <div class="box tbl"><table class="peer"><thead id="peerHead"></thead><tbody id="peerBody"></tbody></table></div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-h"><div><h2>데이터 근거와 이 숙소 수정안</h2><div class="sub">근거 → 이 숙소와의 차이 → 수정</div></div></div>
+      <div class="box list" id="hypList"></div>
+      <p class="note">공급 측 표기율과 연관관계 기반 분석입니다(인과 미검증). 리뷰 키워드는 언급률이 낮아(1~3%) 위치·시설 변수와 같은 방향일 때만 씁니다. 출처: 팀 Tableau H4·H5, 리뷰 텍스트·대학 좌표 결합 분석, Petkov(2020) NOVA IMS.</p>
+    </div>
+    <div class="next"><a href="#weak-ai">다음 <b>AI 알고리즘 분석 Weak Point →</b> 논문 기준으로 AI가 이 숙소를 덜 인용하는 이유</a></div>
+  </div>
+
+  <!-- 2-B AI 알고리즘 분석 -->
+  <div class="panel" id="p-ai">
+    <div class="eyebrow">GEO 4대 원칙 + 논문 7편의 AI 인용 메커니즘으로 진단</div>
+    <h1>AI가 인용할 근거가 없다. 가장 큰 약점은 <mark class="n">숫자와 실제 후기가 없는 설명문</mark>이다.</h1>
+    <p class="lede">생성형 엔진은 검색한 후보 중에서 확인 가능한 사실, 직접 인용, 명확한 문장을 가진 출처를 답변에 더 많이 씁니다. 각 약점은 근거 논문의 실험 결과에 연결돼 있습니다.</p>
+
+    <div class="sec box pad">
+      <div class="eyebrow" style="margin-bottom:8px">현재 설명문 진단</div>
+      <p class="quote">“<span class="w">Cozy</span><sup>W4</sup> waterfront condo with a <span class="w">great view!</span><sup>W4</sup> <span class="w">Perfect getaway.</span><sup>W7</sup> <span class="w">Close to everything.</span><sup>W1</sup>”</p>
+      <p class="note">숫자 0개 · 후기 인용 0개 · 장기 조건 0개 · 감탄형 표현 2개 · 휴가형 표현 1개 · 관광지 나열 3곳</p>
+    </div>
+
+    <div class="sec">
+      <div class="sec-h"><div><h2>GEO 4대 원칙 충족</h2><div class="sub">Aggarwal 외 (KDD 2024) · 인용·통계·출처 추가 시 AI 가시성 최대 약 40%↑ (벤치마크 가시성 지표이며 예약 증가율 아님)</div></div></div>
+      <div class="box geo" id="geoRow"></div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-h"><div><h2>감지된 약점</h2><div class="sub">빨간 막대 = 노출에 주는 영향 (3단계)</div></div></div>
+      <div class="box list" id="weakList"></div>
+    </div>
+
+    <div class="sec">
+      <h2 style="margin-bottom:12px">통과한 항목</h2>
+      <div class="pass"><span>키워드 반복 없음</span><span>허위 수치 없음</span><span>과장된 권위 표현 없음</span><span>숨은 지시문 없음 · 조작 기법 미사용</span></div>
+    </div>
+
+    <div class="sec">
+      <button class="icon-btn" id="paperBtn" type="button" aria-label="근거 논문 7편 보기" aria-haspopup="dialog">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg>
+        <span class="c">7</span>
+      </button>
+    </div>
+    <div class="next"><a href="#report">다음 <b>최종 분석 리포트 →</b> 두 Weak Point를 합친 AEO 처방과 우선순위</a></div>
+  </div>
+</section>
+
+<!-- ======================= 3. 최종 분석 리포트 ======================= -->
+<section class="page" id="report">
+  <div class="eyebrow">2. AEO 처방 · 타 장기숙박 대비 4 + AI 알고리즘 7 통합</div>
+  <h1>수정사항 7건. 이 중 <mark class="p">5건은 0~3개월 안에 숙소 페이지에서</mark> 바로 고칠 수 있고, 설명문 하나로 추격 토픽 3개가 함께 움직인다.</h1>
+  <p class="lede">Weak Point 11개를 고칠 위치가 같은 것끼리 묶었습니다. 우선순위는 수정안을 넣어 같은 프롬프트를 다시 돌린 시뮬레이션으로 정했습니다.</p>
+  <div class="sum"><span><b>7</b>수정사항</span><span><b>5</b>단기 · 0~3개월</span><span><b>2</b>중기 · 3~12개월</span><span><b>1</b>보류 · H7 기각</span></div>
+
+  <div class="sec">
+    <div class="sec-h"><div><h2>수정사항과 예상 효과</h2><div class="sub">시뮬레이션 기준 우선순위 · 타 장기숙박(H) · AI 알고리즘(W) 근거 표시</div></div></div>
+    <div class="box" id="actRows"></div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h"><div><h2>실행 로드맵</h2><div class="sub">리스팅 → 입지·시설 → 운영 순으로 넓혀 갑니다</div></div></div>
+    <div class="box rm">
+      <div class="on"><div class="h">단기<small>0~3개월</small></div><ul><li>AEO 리스팅 재작성 (수정사항 01~05)</li><li>AI 노출 테스트·개선</li><li>점유일·매출 모니터링 시작</li></ul></div>
+      <div><div class="h">중기<small>3~12개월</small></div><ul><li>월간 성과 리뷰와 처방 조정</li><li>리뷰·배지, 제3자 언급 (06~07)</li><li>생활형 시설 보강 · 장기 최적 입지 분석 (대학·TTC·마트)</li></ul></div>
+      <div><div class="h">장기<small>1년 이후</small></div><ul><li>추천 상위 노출 유지</li><li>숙소 이전·추가 확보</li><li>장기형 리모델링</li></ul></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h"><div><h2>숙소 페이지 항목별 수정안</h2><div class="sub">현재 → 수정 · 수치와 후기는 호스트 입력값과 리뷰 원문으로 채웁니다</div></div><a class="tag ac" href="#sample">수정 샘플 보기 →</a></div>
+    <div class="box tbl"><table class="edits"><tbody id="editRows"></tbody></table></div>
+  </div>
+
+  <div class="sec grid-35 start-a">
+    <div class="box pad">
+      <h2>AI가 말한 긍정 · 부정</h2>
+      <div class="sub">감성 점수 −1 ~ +1</div>
+      <div style="margin-top:14px" id="sentRows"></div>
+    </div>
+    <div class="box tbl">
+      <table>
+        <thead><tr><th>토픽 · 수요 세그먼트</th><th>근거</th><th style="width:30%">언급률</th><th>상태</th></tr></thead>
+        <tbody id="topicRows"></tbody>
+      </table>
+    </div>
+  </div>
+  <p class="note">언급률은 토픽별 답변 30개 기준. 의료진 토픽은 H7 기각으로 측정만 합니다.</p>
+  <div class="next"><a href="#sample">다음 <b>수정 샘플 페이지 →</b> 수정사항을 모두 반영한 숙소 페이지와 AI 반응</a></div>
+</section>
+
+<!-- ======================= 4. 수정 샘플 페이지 ======================= -->
+<section class="page" id="sample">
+  <div class="eyebrow">3. 페이지 적용 · 리포트 수정사항 반영 · 예시</div>
+  <h1>페이지 수정 5건을 반영하면 처음 찾는 사람에게도 보이기 시작한다. 진단 점수 <mark class="n">42</mark> → <mark class="p">70</mark>, AI 언급률 <mark class="p">+5.0%p</mark>.</h1>
+  <p class="lede">아래는 수정된 숙소 페이지와, 같은 60개 프롬프트를 3개 LLM에 다시 실행한다고 가정한 진단 직후 시뮬레이션입니다. 리뷰·외부 언급(중기 과제 2건)은 포함하지 않았고, 점유일·매출 변화는 성과 피드백에서 추적합니다.</p>
+
+  <div class="sec">
+    <div class="sec-h">
+      <div><h2>숙소 페이지</h2><div class="sub" id="lpSub"></div></div>
+      <a class="tag ac" href="https://curv23-spec.github.io/longstay-aeo-demo/after/" target="_blank" rel="noopener" style="margin-left:auto">적용된 실제 페이지 ↗</a>
+      <div class="seg" id="lpSeg"><button data-m="0">수정 전</button><button class="on" data-m="1">수정 후</button></div>
+    </div>
+    <div class="box lp" id="lp"></div>
+    <p class="note">수치·후기는 예시입니다. 실제 서비스에서는 호스트 입력값과 허가된 실제 리뷰 원문만 쓰고, 근거 없는 문장은 자동으로 막습니다.</p>
+  </div>
+
+  <div class="sec">
+    <h2>바뀌는 AI 결과</h2>
+    <div class="box kpis" style="margin-top:14px">
+      <div class="kpi"><div class="l">AI 언급률</div><div class="v">13.3<small>%</small></div><div class="ba"><span class="tag mu">8.3%</span><span class="arrow">→</span><span class="tag pos">+5.0%p</span></div></div>
+      <div class="kpi"><div class="l">인용률</div><div class="v">8.9<small>%</small></div><div class="ba"><span class="tag mu">5.0%</span><span class="arrow">→</span><span class="tag pos">+3.9%p</span></div></div>
+      <div class="kpi"><div class="l">진단 점수</div><div class="v">70<small>/100</small></div><div class="ba"><span class="tag mu">42</span><span class="arrow">→</span><span class="tag pos">+28</span></div></div>
+      <div class="kpi"><div class="l">동네 포지셔닝</div><div class="v">2<small>위</small></div><div class="ba"><span class="tag mu">4위</span><span class="arrow">→</span><span class="tag pos">점수 58.0</span></div></div>
+    </div>
+  </div>
+
+  <div class="sec grid2">
+    <div class="box pad">
+      <h2>토픽별 언급률 변화</h2>
+      <div class="sub">○ 수정 전 · ● 수정 후 · 답변 30개 기준</div>
+      <div style="margin-top:12px" id="dbRows"></div>
+    </div>
+    <div class="box pad">
+      <h2>질문 방식·단계별 변화</h2>
+      <div class="sub">수정 전 → 수정 후</div>
+      <div style="margin-top:12px" id="stageRows"></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h">
+      <div><h2>AI 스크립트 예시 · 어떤 질문에 반응하나</h2><div class="sub">질문을 고르면 답변과 숙소에서 가져간 문장을 보여줍니다 · 예시 답변</div></div>
+      <div class="seg" id="engSeg"><button class="on" data-e="0">ChatGPT</button><button data-e="1">Gemini</button><button data-e="2">Perplexity</button></div>
+    </div>
+    <div class="box qs">
+      <div class="ql" id="qList"></div>
+      <div class="qa-v" id="qView"></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h"><div><h2>트리거 매트릭스 · 어떤 문장이 어떤 질문에 쓰이나</h2><div class="sub">● 자주 인용 · ◐ 가끔 · 빈칸은 쓰이지 않음 (시뮬레이션 답변 기준)</div></div></div>
+    <div class="box tbl"><table class="mx"><thead id="mxHead"></thead><tbody id="mxBody"></tbody></table></div>
+  </div>
+  <div class="next"><a href="#feedback">다음 <b>월간 성과 리포트 →</b> AI 노출이 점유일과 매출로 이어지는지 확인</a></div>
+</section>
+
+<!-- ======================= 5. 성과 피드백 ======================= -->
+<section class="page" id="feedback">
+  <div class="eyebrow">4. 성과 피드백 · 월간 성과 리포트 · 매월 10일 갱신</div>
+  <h1>AI 답변에 보이면 장기 예약이 늘고 매출이 오른다. 목표는 점유일 <mark class="p">112일 → 140일</mark>, 월 매출 <mark class="p">$875 → $1,094</mark>.</h1>
+  <p class="lede">장기는 단기보다 1박 단가가 67% 낮아, 결국 공실을 얼마나 줄이느냐의 싸움입니다. AEO 처방의 효과는 호스트 KPI 3개로 판정합니다.</p>
+
+  <div class="box kpis k3">
+    <div class="kpi"><div class="l">① AI 언급률 · 주간 · 동인</div><div class="v">8.3<small>%</small></div><div class="tg">목표 <b>+5%p</b> · 선행 8주 PoC</div><div class="d">내 숙소 언급 답변 ÷ 전체 180답변</div></div>
+    <div class="kpi"><div class="l">② 장기 점유일 · 월간 · 결과</div><div class="v">112<small>일</small></div><div class="tg">목표 <b>140일</b> · 후행 12개월</div><div class="d">리뷰 기반 추정 점유일 (365일, 하한)</div></div>
+    <div class="kpi"><div class="l">③ 월환산 매출 · 월간 · 결과</div><div class="v">$875</div><div class="tg">목표 <b>$1,094 (+25%)</b> · 후행 12개월</div><div class="d">비교: 동네 상위 25% $1,749</div></div>
+  </div>
+
+  <div class="sec box pad">
+    <h2>매출 분해</h2>
+    <div class="sub">1박 가격 × 30일 × 점유율 (점유일 ÷ 365)</div>
+    <div class="formula" style="margin-top:16px">
+      <span class="k">현재</span><div class="eq"><b>$95</b>1박 ×30 × <b>30.7%</b><small>112일</small> = <b>$875</b><small>/ 월</small></div>
+      <span class="k">목표</span><div class="eq"><b>$95</b>1박 ×30 × <b class="pos">38.4%</b><small>140일</small> = <b class="pos">$1,094</b><small>/ 월</small></div>
+    </div>
+    <p class="note">AEO는 1박 가격이 아니라 점유율을 움직이는 동인입니다. 동네 상위 25% 점유율은 61.4%입니다.</p>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h"><div><h2>동인 지표 6개 · 호스트가 바꿀 수 있는 것</h2><div class="sub">기준선 → 목표 · 오른쪽은 수정 샘플을 반영했을 때 이 숙소의 상태</div></div></div>
+    <div class="box tbl"><table class="drv"><thead><tr><th>동인 지표</th><th>근거</th><th>기준선 → 목표</th><th>이 숙소</th></tr></thead><tbody id="drvRows"></tbody></table></div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h"><div><h2>판정 시점</h2><div class="sub">빠르게 볼 수 있는 동인부터, 늦게 나타나는 결과까지</div></div></div>
+    <div class="box tl">
+      <div><i>진단 직후</i><b>콘텐츠 품질</b><p>AI 노출 진단 점수 42 → 70</p></div>
+      <div><i>선행 8주 PoC</i><b>AI 노출 · 관심</b><p>① 언급률, availability_30, 문의 수</p></div>
+      <div><i>후행 12개월</i><b>예약 · 매출</b><p>② 장기 점유일, ③ 월환산 매출</p></div>
+    </div>
+    <p class="note">월간 파이프라인: 매월 초 Inside Airbnb 스냅샷 수집 → 3일 안에 산식·기준선 재계산 → 매월 10일 대시보드·진단 갱신. 기준선은 토론토 활성 장기 숙소(28~90박) 4,793개, 1박 $95는 그중 가격 보유 3,839개의 중위값입니다. 예시 숙소의 운영값은 이 중위값으로 둔 예시입니다.</p>
+  </div>
+</section>
+
+</div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const bar=(w,c='')=>`<div class="track"><div class="fill ${c}" style="width:${w}%"></div></div>`;
+
+/* ---- 0. 입력 · 장기숙박 검수 ---- */
+// 핵심 로직은 고정, 도시별 장기 기준만 설정으로 분리 (Phase 1 토론토 → Phase 2 복제)
+const CITY={toronto:{name:'토론토',min:28},newyork:{name:'뉴욕',min:30},sydney:{name:'시드니',min:21}};
+// 1차 프로토타입: 시연용 숙소 페이지(GitHub Pages)를 실시간으로 읽고, 실패하면 미리 분석해 둔 값을 쓴다
+const DEMO_HOST='curv23-spec.github.io/longstay-aeo-demo/';
+const DEMO={
+  '':{name:'Harbourfront 1베드 콘도',min:28,city:'toronto'},
+  'short/':{name:'Harbourfront 스튜디오',min:2,city:'toronto'}
+};
+let timers=[],runId=0;
+const wait=ms=>new Promise(r=>timers.push(setTimeout(r,ms)));
+function setMsg(t,err){$('#msg').textContent=t;$('#msg').classList.toggle('err',!!err);$('#field').classList.toggle('err',!!err)}
+function resetStart(){
+  runId++;timers.forEach(clearTimeout);timers=[];
+  $('#check').hidden=true;$('#startBody').hidden=false;$('#go').disabled=false;$('#url').disabled=false;setMsg('');
+}
+async function readPage(url,L){
+  const ac=new AbortController(),t=setTimeout(()=>ac.abort(),3000);
+  try{
+    const res=await fetch(url,{signal:ac.signal,cache:'no-store'});if(!res.ok)throw 0;
+    const d=new DOMParser().parseFromString(await res.text(),'text/html');
+    const v=n=>d.querySelector(`meta[name="listing:${n}"]`)?.content;
+    const min=parseInt(v('min-nights'),10);if(!min)throw 0;
+    return {name:v('name')||L.name,min,city:CITY[v('city')]?v('city'):L.city,live:true};
+  }catch(_){return {...L,live:false}}finally{clearTimeout(t)}
+}
+async function runCheck(e){
+  e.preventDefault();
+  const raw=$('#url').value.trim();
+  const m=raw.match(/curv23-spec\.github\.io\/longstay-aeo-demo(\/short)?/i);
+  if(!m){setMsg(/airbnb\./i.test(raw)?'1차 프로토타입은 에어비앤비 페이지를 직접 수집하지 않습니다. 아래 예시 숙소로 진단해 주세요.':'숙소 페이지 링크를 넣어주세요.',1);return}
+  const key=m[1]?'short/':'',run=++runId;
+  setMsg('');$('#go').disabled=true;$('#url').disabled=true;$('#startBody').hidden=true;
+  const ck=$('#check');ck.hidden=false;
+  ck.innerHTML=['숙소 페이지 불러오기','최소 숙박일 확인','장기숙박 전용 판정'].map(t=>`<div><span class="ic"></span><span>${t}</span><span class="v"></span></div>`).join('');
+  const rows=[...ck.children];rows[0].className='run';
+  const [L]=await Promise.all([readPage('https://'+DEMO_HOST+key,DEMO[key]),wait(700)]);
+  if(run!==runId)return;
+  const C=CITY[L.city],long=L.min>=C.min;
+  const steps=[
+    [L.live?'페이지에서 직접 읽음':'오프라인 · 미리 분석한 값 사용',true],
+    [`${L.min}박 · ${C.name} 장기 기준 ${C.min}박 이상`,long],
+    [long?`통과 · ${C.min}박 이상만 예약 가능`:'',long]
+  ];
+  const go=i=>{
+    const [v,ok]=steps[i-1],row=rows[i-1];row.className=ok?'ok':'no';row.querySelector('.v').textContent=v;
+    if(!ok){timers.push(setTimeout(()=>openModal(L,C),350));return}
+    if(i==steps.length){timers.push(setTimeout(()=>{location.hash='#dashboard'},500));return}
+    rows[i].className='run';timers.push(setTimeout(()=>go(i+1),650));
+  };
+  go(1);
+}
+function openModal(L,C){
+  $('#mDesc').textContent=`${L.name}는 최소 ${L.min}박부터 예약할 수 있어 장기숙박 전용 페이지가 아닙니다. Longstay AEO는 ${C.min}박 이상만 받는 숙소의 AI 노출만 진단합니다.`;
+  $('#mWhy').innerHTML=`<div><span>최소 숙박일</span><b style="color:var(--neg)">${L.min}박 · 기준 ${C.min}박 이상</b></div><div><span>다시 진단하려면</span><b>최소 숙박일을 ${C.min}박으로 바꾼 뒤 재입력</b></div>`;
+  $('#dim').classList.add('on');$('#mClose').focus();
+}
+function closeModal(){$('#dim').classList.remove('on');resetStart();$('#url').select();$('#url').focus()}
+$('#urlForm').addEventListener('submit',runCheck);
+$('#url').addEventListener('input',()=>{if($('#msg').textContent)setMsg('')});
+document.querySelectorAll('.samples button').forEach(b=>b.onclick=()=>{$('#url').value=b.dataset.u;$('#urlForm').requestSubmit()});
+$('#mClose').onclick=closeModal;
+$('#dim').addEventListener('click',e=>{if(e.target.id=='dim')closeModal()});
+addEventListener('keydown',e=>{if(e.key=='Escape'&&$('#dim').classList.contains('on'))closeModal()});
+
+/* ---- 1. dashboard ---- */
+$('#compBars').innerHTML=[
+  ['기업형 가구 렌탈',21.7,92],['학생 전용 레지던스',15.0,88],['동네 상위 장기 숙소 A',11.1,85],['내 숙소',8.3,73,1],['호텔 레지던스',6.1,70]
+].map(([n,v,p,me])=>`<div class="row-bar cmpb"><span class="lb ${me?'me':''}">${n}</span>${bar(v/22*100,me?'ac':'mu')}<span class="vl ${me?'me':''}">${v.toFixed(1)}%</span><span class="ps">${p}%</span></div>`).join('');
+
+// 질문 단위 측정: [질문, 토픽, [언급,인용]×3 엔진]
+const QM=[
+ ['“토론토 종합병원 도보권, 한 달 머물 1베드 추천해줘”','의료진 · 측정만 (H7 기각)',[[1,1],[1,0],[0,0]]],
+ ['“토론토 Harbourfront 한 달 살기 숙소 비교해줘”','28박 가성비 · 평가',[[1,0],[1,0],[0,0]]],
+ ['“토론토대 근처 한 학기 지낼 가구 완비 숙소 추천해줘”','유학생 · 탐색',[[0,0],[0,0],[0,0]]]
+];
+$('#qmRows').innerHTML=QM.map(([q,t,e])=>{const mn=e.filter(x=>x[0]).length,ct=e.filter(x=>x[1]).length;
+ return `<tr><td>${q}<small>${t}</small></td>${e.map(([a,b])=>`<td><span class="yn ${a?'on':''}">언급</span><span class="yn ${b?'on':''}">인용</span></td>`).join('')}<td class="rt">${Math.round(mn/3*100)}%</td><td class="rt">${Math.round(ct/3*100)}%</td></tr>`}).join('');
+
+/* ---- 2-A. 타 장기숙박 대비 ---- */
+const PC=['내 숙소','동네 상위 장기 숙소 A','기업형 가구 렌탈','학생 전용 레지던스'];
+// f 있음 · h 일부 · x 없음(내 숙소) · o 없음(경쟁 숙소)
+const PR=[
+  ['최소 28박 설정','H1 · 규제 도입 후 숙박일 분포에서 28박이 49%로 가장 많음','ffff'],
+  ['28박 이상 할인율 표기','H1·H3 · 장기 1박 단가 −67%, 공실을 줄이는 게 관건','xffh'],
+  ['생활형 시설 표기 (세탁기·주방)','H5 · 장기 숙소 세탁기·건조기 표기 +9.3%p','hffh'],
+  ['대학 근처 · 학기 단위 안내','H6 · 대학 키워드 장기 숙소의 76.7%가 3km 이내','xhof'],
+  ['TTC역·마트 접근성 안내','H4 · 도심 0~3km는 장기 비중 33.0%로 최저 → 생활권 정보로 단기와 구별','xfhh']
+];
+$('#peerHead').innerHTML=`<tr><th>장기 게스트가 보는 신호</th>${PC.map((c,i)=>`<th class="${i?'':'mecol'}">${c}</th>`).join('')}</tr>`;
+$('#peerBody').innerHTML=PR.map(([t,s,c])=>`<tr><td><b>${t}</b><small>${s}</small></td>${[...c].map((v,i)=>{
+  const d=v=='o'?'':i==0?(v=='x'?'<span class="dot x"></span>':v=='h'?'<span class="dot hx"></span>':'<span class="dot f"></span>'):`<span class="dot ${v}"></span>`;
+  return `<td class="${i?'':'mecol'}">${d}</td>`}).join('')}</tr>`).join('');
+
+const H=[
+ {id:'H5 · 생활형 시설',t:'‘살 수 있는 집’이 먹힌다',ev:[
+   '장기 숙소 표기율이 더 높음: 세탁기·건조기 <b>+9.3%p</b>, 헬스장 +6.4%p, 주방 +6.1%p, 업무공간 +4.3%p',
+   'Entire home 비중은 거의 같음(+0.3%p), 무료 현장 주차는 단기 우세(−8.1%p) → 격차 상위 4개가 모두 살림형 시설'],
+   gap:'이 숙소: 세탁기·건조기·주방이 있지만 목록에 없고, 대신 자쿠지·사우나·무료 주차(단기 우세 시설)를 앞세움',
+   mini:[['세탁기',93,'+9.3%p'],['주방',61,'+6.1%p']],
+   fix:['보유한 세탁기·건조기·주방·책상을 편의시설 목록 맨 앞과 본문에 표기','업무공간은 보유 시에만 추가 (책상 보유)','자쿠지·사우나·주차는 목록 뒤로, 제목에서 “Free Parking” 삭제'],topic:'생활형 시설 · 집처럼'},
+ {id:'H6 · 학생 수요',t:'확실한 체류 동인이 있는 고객에 집중한다',ev:[
+   '대학 키워드가 나온 장기 숙소의 <b>76.7%</b>가 주요 대학 3km 이내 (전체 장기 45.9%)',
+   '학생·학교 키워드 리뷰: 장기 1.2% vs 단기 0.5% (<b>2.4배</b>) · 대학 3km 내 1박 가격 학생 리뷰 있음 CA$89.15 vs 없음 CA$125.58'],
+   gap:'이 숙소: 토론토대·TMU·George Brown이 3km 안인데 학교·학기 언급 0개',
+   mini:[['3km 이내',76.7,'76.7%'],['전체 장기',45.9,'45.9%']],
+   fix:['“이런 분께 맞아요”에 세 대학과 한 학기 체류 명시','토론토대까지 지하철 15분 등 거리·시간','학생 게스트의 실제 리뷰 1문장 인용'],topic:'유학생 · 학기 단위'},
+ {id:'H4 · 입지',t:'도심이면 관광지가 아니라 ‘출퇴근·생활권’을 말해야 한다',ev:[
+   '시청 거리별 장기 비중 0~3km <b>33.0%</b> → 15km 이상 <b>45.7%</b> (+12.7%p) · 도심은 단기 비중이 가장 높은 구간',
+   '지하철·트램·마트·공원 접근성이 임대 가격의 유의 변수 (Petkov, 2020)'],
+   gap:'이 숙소: 시청 1.4km 도심인데 설명이 CN타워·경기장 같은 관광지 위주이고 역·마트까지의 거리가 없음',
+   mini:[['0~3km',33.0,'33.0%'],['15km+',45.7,'45.7%']],
+   fix:['“Union역 도보 9분”을 제목과 첫 줄에','전차 정류장·마트 도보 시간 안내','관광지 나열 대신 출퇴근·장보기 동선으로 서술'],topic:'도심 역세권 출퇴근'},
+ {id:'H1 · H3 · 할인 설계',t:'장기는 공실을 얼마나 줄이느냐의 싸움이다',ev:[
+   '장기 1박 CA$94.30 vs 단기 CA$286.05 (<b>−67%</b>) · 추정 점유일 112일 vs 102일 · 연매출 −56%',
+   '규제(28일 미만 연속 숙박 대상) 도입 후 숙박일 분포에서 28박이 <b>49%</b>'],
+   gap:'이 숙소: 28박 이상 할인율 미표기',
+   mini:[['단기',100,'$286'],['장기',33,'$94']],
+   fix:['28박 이상 할인율 명시 (예: 월 15%)','청소·연장 조건을 목록으로 공개'],topic:'28박 가성비'}
+];
+$('#hypList').innerHTML=H.map(h=>`<div class="hyp">
+  <div><div class="id">${h.id}</div><h3>${h.t}</h3>
+   ${h.mini.map(m=>`<div class="mini"><span>${m[0]}</span>${bar(m[1],'ac')}<span class="vl">${m[2]}</span></div>`).join('')}</div>
+  <div class="ev">${h.ev.map(e=>`<p>${e}</p>`).join('')}<p class="gap">${h.gap}</p></div>
+  <div class="fix"><div class="k">이 숙소 수정 → ${h.topic}</div><ul>${h.fix.map(f=>`<li>${f}</li>`).join('')}</ul></div>
+</div>`).join('');
+
+/* ---- 2-B. AI 알고리즘 분석 ---- */
+$('#geoRow').innerHTML=[
+ ['01','정량 정보','Statistics Addition','28박·요금·도보 시간 같은 검증된 수치','0개','neg','W1'],
+ ['02','신뢰 가능한 출처','Cite Sources','공식 규정·교통·시설 근거와 연결','없음','neg','W3 W6'],
+ ['03','실제 경험·인용','Quotation Addition','허가된 실제 후기를 사실대로 인용','0개','neg','W2'],
+ ['04','읽기 쉬운 문장','Fluency Optimization','키워드 나열 대신 게스트 질문에 직접 답변','일부','mu','W4 W7']
+].map(g=>`<div><i>${g[0]}</i><b>${g[1]}</b><small>${g[2]}</small><p>${g[3]}</p><span class="tag ${g[5]}">${g[4]} · ${g[6]}</span></div>`).join('');
+
+const W=[
+ ['W1','거리·시간·가격 수치가 하나도 없다','“Close to everything”은 확인할 수 없는 주장',3,'GEO: 통계 추가 시 노출 상승 · AutoGEO 규칙 “구체적 수치·스펙”','역·대학·마트 도보 시간, 월 할인율을 실측값으로'],
+ ['W2','실제 게스트 후기를 인용하지 않는다','리뷰 34개가 있지만 설명문에는 0개',3,'GEO: 직접 인용문 추가가 9개 방법 중 최고 (+40.9%)','허가된 장기 게스트 리뷰 1~2문장을 원문 그대로 인용'],
+ ['W3','장기 조건이 없어 검색 후보에 들지 못한다','28박 할인·청소·연장 정보 없음 → 동네명 없는 질문 2.4%',3,'C-SEO Bench: 문장 다듬기보다 검색 후보 진입이 더 큰 효과 · AutoGEO: 제목·목록 구조','“28박 이상 · 월 할인” 조건을 제목과 첫 줄에, 조건은 목록으로'],
+ ['W4','감탄형·홍보형 표현이 핵심 문장이다','Cozy, great view! — AI가 근거로 쓰기 어려운 표현',2,'AutoGEO: 중립·비과장 규칙 · Ma 외: AI는 예측 가능한 명확한 문장을 더 인용 (인용확률 47%→56%)','감탄문을 사실 문장으로 바꾸고 문장을 짧고 평이하게'],
+ ['W5','신뢰 신호가 경쟁 대상보다 약하다','리뷰 34개 · 평점 4.71 · 플랫폼 배지 없음',2,'Allouah 외: 평점 +0.1 → 선택확률 10%→15~20%, 플랫폼 추천 배지 → 20~43%','최근 90일 리뷰 요청, 평점 동네 중위 이상 유지'],
+ ['W6','플랫폼 밖 제3자 언급이 없다','숙소를 소개한 블로그·커뮤니티·학교 안내 페이지 없음',2,'Chen 외: AI 검색은 제3자 매체를 압도적으로 인용 (ChatGPT 93.5%)','대학 하우징 게시판(토론토대·George Brown), 지역 커뮤니티 등 제3자 페이지 등재'],
+ ['W7','답변의 공통 맥락과 숙소 설명이 어긋난다','AI 답변은 월 단위·교통·생활시설을 축으로 쓰는데 설명은 “getaway”(휴가형)와 관광지를 말함',2,'Ma 외: AI가 인용한 출처끼리는 의미가 서로 비슷함 (일관된 답변 생성)','답변에 반복되는 축(기간·교통·생활)을 같은 단어로 서술']
+];
+$('#weakList').innerHTML=W.map(w=>`<div class="wk"><div class="no">${w[0]}</div>
+  <div><h3>${w[1]}</h3><div class="ev" style="margin-top:4px">${w[2]}</div><div class="sev">${[1,2,3].map(i=>`<i class="${i<=w[3]?'on':''}"></i>`).join('')}</div><div class="src">${w[4]}</div></div>
+  <div class="fix"><div class="k">수정 방향</div><ul><li>${w[5]}</li></ul></div></div>`).join('');
+
+const P=[ // 이름, 저자·학회, 방법, 핵심 결과, 서비스 반영, 연결 약점
+ ['GEO: Generative Engine Optimization','Aggarwal 외 · KDD 2024 · arXiv:2311.09735',
+  'GPT-3.5 프롬프트로 콘텐츠를 9가지 방식으로 고쳐 쓴 뒤(블랙박스 최적화) 생성형 엔진 답변에서의 노출을 측정. 답변 안 단어 비중과 위치 가중 지표 사용, 질의 1만 개 벤치마크(GEO-bench).',
+  '직접 인용문 추가가 <b>+40.9%</b>로 가장 효과적, 통계·출처 추가도 상위. 키워드 반복은 역효과. 원래 5위였던 출처는 출처 인용 추가 시 <b>+115%</b>.',
+  'GEO 4대 원칙(정량 정보 · 신뢰 가능한 출처 · 실제 경험·인용 · 읽기 쉬운 문장)의 출처. 키워드 반복·허위 수치·과장된 권위 표현은 배제.','W1 W2'],
+ ['AutoGEO','Wu 외 · CMU · ICLR 2026 · arXiv:2510.11438',
+  '많이 인용된 문서와 적게 인용된 문서 쌍을 LLM이 비교해 엔진이 선호하는 규칙을 자동 추출. 이 규칙과 GRPO 강화학습으로 소형 재작성 모델을 학습.',
+  'GEO 지표 평균 <b>+35.99%</b>, 답변 품질은 유지. 이커머스에서 뽑힌 규칙: 구체적 수치·스펙, 목록·표 구조, 중립·비과장 표현, 최신성.',
+  '수정안 재작성 지침(수치·구조·중립 표현)의 출처. 감탄형 문장 진단(W4)과 조건 목록화(W3)에 사용.','W1 W3 W4'],
+ ['C-SEO Bench: Does Conversational SEO Work?','Puerto 외 · NeurIPS 2025 D&B · arXiv:2506.11097',
+  '질의 1.9k · 문서 16k · 6개 도메인 벤치마크. 대화형 SEO 재작성 기법과 검색 순위 상승(전통 SEO)을 비교하고, 여러 행위자가 동시에 쓰는 상황도 실험.',
+  '재작성 단독은 대부분 <b>효과 미미, 때로 하락</b>. 검색 후보 안에서 순위를 올리는 쪽이 훨씬 효과적. 채택자가 늘면 이득이 줄어드는 제로섬 구조.',
+  '문장 다듬기보다 장기 조건을 제목·첫 줄에 넣어 검색 후보에 먼저 들게 하는 W3를 최우선으로 둔 근거. 규칙 정기 갱신 필요성.','W3'],
+ ['Generative Engine Optimization: How to Dominate AI Search','Chen 외 · University of Toronto 2025 · arXiv:2509.08919',
+  'AI 검색과 Google 검색이 인용하는 출처를 업종·언어·표현별로 비교하고, 출처를 Earned(제3자 매체) · Brand(자사) · Social로 분류.',
+  'AI 검색은 제3자 매체에 크게 편향: ChatGPT <b>93.5%</b>, Claude 87.3%. Perplexity는 소셜 비중 23.8%. 엔진마다 출처 성향이 다름.',
+  '숙소 페이지 밖 제3자 언급(학교 하우징 게시판·지역 커뮤니티)을 중기 과제로 둔 근거. 엔진별로 따로 측정하는 이유.','W6'],
+ ['What Is Your AI Agent Buying?','Allouah, Besbes, Figueroa, Kanoria, Kumar · Columbia 2025',
+  'ACES 모의 쇼핑몰에서 상품 위치·가격·평점·리뷰 수·배지를 무작위로 바꾸며 AI 쇼핑 에이전트의 선택을 관찰하고 조건부 로짓으로 추정. 판매자 AI가 설명문을 고치는 실험 포함.',
+  '평점 +0.1 → 선택확률 10%가 <b>15.4~20.3%</b>로. 플랫폼 추천 배지 → <b>19.9~42.6%</b>. 광고 표시는 감점(7.9~8.9%). 설명만 고쳐도 6개 중 5개 모델에서 점유율 <b>+3.7~14.9%p</b>. 모델 업데이트 때 점유율이 크게 바뀜.',
+  '리뷰·평점·배지 같은 신뢰 신호 진단(W5)과 동인 지표 “리뷰 신호”. 광고성 문구 금지, 주 1회 반복 측정으로 모델 변화 감시.','W5'],
+ ['When Content is Goliath and Algorithm is David','Ma, Qin, Xu, Tan · ISR 투고 2025 · arXiv:2509.14436',
+  'Google AI 개요와 일반 검색 결과 1만여 사이트를 모아 perplexity·의미 유사도로 회귀 분석. Gemini RAG 통제 실험, LLM 다듬기 실험, 사용자 실험 병행.',
+  'LLM이 예측하기 쉬운(perplexity 낮은) 글을 더 인용: 1 표준편차 낮으면 인용확률 <b>47% → 56%</b>. 인용된 출처끼리 의미가 서로 비슷함. LLM으로 다듬으면 인용 수 증가.',
+  '짧고 평이한 사실 문장으로 바꾸는 W4, AI 답변에 반복되는 기간·교통·생활 축을 같은 단어로 쓰는 W7.','W4 W7'],
+ ['적대적 순위 조작','Kumar & Lakkaraju 2024 · arXiv:2404.07981 / Nestaas 외 2024',
+  '최적화된 문자열이나 숨은 프롬프트 주입으로 LLM 추천 순위를 조작.',
+  '순위를 바꿀 수는 있지만 답변 품질을 해치고 플랫폼 정책에 어긋남.',
+  '서비스 금지 규칙: 숨은 지시문·조작 문자열·경쟁 숙소 비방을 쓰지 않고, 통과 항목으로 점검.','금지 규칙']
+];
+$('#paperList').innerHTML=P.map((p,i)=>`<article class="pp"><div class="hd"><span class="no">${i+1}</span><h3>${p[0]}</h3><span class="tag mu">${p[5]}</span></div>
+  <div class="by">${p[1]}</div>
+  <dl><dt>방법</dt><dd>${p[2]}</dd><dt>핵심 결과</dt><dd>${p[3]}</dd><dt>서비스 반영</dt><dd>${p[4]}</dd></dl></article>`).join('');
+const openPapers=()=>{$('#paperDim').classList.add('on');document.body.style.overflow='hidden';$('#paperList').scrollTop=0;$('#pClose').focus()};
+const closePapers=()=>{$('#paperDim').classList.remove('on');document.body.style.overflow='';$('#paperBtn').focus()};
+$('#paperBtn').onclick=openPapers;$('#pClose').onclick=closePapers;
+$('#paperDim').addEventListener('click',e=>{if(e.target.id=='paperDim')closePapers()});
+addEventListener('keydown',e=>{if(e.key=='Escape'&&$('#paperDim').classList.contains('on'))closePapers()});
+
+/* ---- 3. report ---- */
+const A=[
+ ['설명문을 사실 문장으로 다시 쓰기','“Cozy condo · Perfect getaway” → 역·대학 도보 시간, 28박 이상 월 할인, 실제 후기 인용','단기','작음',['W1','W2','W4','W7'],['인식','−35%','+10%']],
+ ['28박 할인·장기 조건을 제목·첫 줄·FAQ에 공개','28박 이상 할인율, 청소·연장 조건 → “월 단위 조건 정보 없음” 해소','단기','중간',['W3','H1·H3'],['인식','−60%','−15%']],
+ ['생활형 시설을 목록과 본문에 표기','세탁기·건조기·주방·책상을 목록 맨 앞에, 자쿠지·주차는 뒤로','단기','작음',['H5'],['집처럼','6.7%','20.0%']],
+ ['한 학기 체류 섹션 추가','토론토대·TMU·George Brown까지 거리·시간, 4개월 체류 조건, 학생 후기','단기','작음',['H6'],['유학생','3.3%','10.0%']],
+ ['역·마트 접근성 안내','Union역 도보 9분, 전차·마트 도보 시간, 관광지 대신 생활 동선','단기','작음',['H4'],['역세권','6.7%','13.3%']],
+ ['장기 게스트 리뷰·배지 신호 쌓기','최근 90일 리뷰 요청, 평점 동네 중위 이상 유지, 게스트 선호 배지 요건','중기','큼',['W5'],null],
+ ['플랫폼 밖 제3자 언급 확보','대학 하우징 게시판·지역 커뮤니티 등재','중기','큼',['W6'],null]];
+$('#actRows').innerHTML=A.map((a,i)=>`<div class="act"><div class="no">${String(i+1).padStart(2,'0')}</div>
+ <div><h3>${a[0]}</h3><div class="why">${a[1]}</div><div class="chips"><span class="tag ${a[2]=='단기'?'ac':'mu'}">${a[2]=='단기'?'단기 0~3개월':'중기 3~12개월'}</span><span class="tag mu">노력 ${a[3]}</span>${a[4].map(t=>`<span class="tag mu">${t}</span>`).join('')}</div></div>
+ ${a[5]?`<div class="imp"><span class="t">${a[5][0]}</span><span class="tag neg">${a[5][1]}</span><span class="ln"></span><span class="tag pos">${a[5][2]}</span></div>`:`<div class="imp"><span class="tag mu">장기 측정</span></div>`}
+</div>`).join('')+`<div class="act hold"><div class="no">—</div><div><h3>보류 · 병원 이동 경로 안내, 교대 근무용 암막 커튼</h3><div class="why">H7 기각으로 추천에서 제외. 측정에서 수요가 확인되면 다시 검토</div></div><div class="imp"><span class="tag neg">H7 기각</span></div></div>`;
+
+// 숙소 페이지 항목: 항목, 수정 전, 수정 후 요약, 근거, 수정 후 표시 HTML
+const LP=[
+ ['제목','Cozy waterfront condo with a great view! + Free Parking','1-bed waterfront condo for 28+ nights · 9 min walk to Union Station','W3 W4 H4 H5',
+  b=>`<h3>${b}</h3><div class="meta">Entire condo · 1 bedroom · 2 beds · 1 bath · 평점 4.71 · 리뷰 34개 · 최소 28박</div>`],
+ ['하이라이트','없음','역 거리 · 월 할인 · 생활형 시설 3줄','W1 H1·H3 H5',
+  ()=>`<ul><li>Union역 도보 9분 · 전차 정류장 2분</li><li>28박 이상 월 15% 할인 · 격주 청소 포함</li><li>세탁기·건조기 · 주방 · 업무용 책상</li></ul>`],
+ ['설명문','Perfect getaway in the heart of downtown! Close to everything — CN Tower, Rogers Centre, Scotiabank Arena…','거리·조건·시설을 담은 평이한 사실 문장','W1 W4 W7',
+  ()=>`A 1-bedroom condo at Harbourfront, set up for stays of a month or longer. Union Station is a 9-minute walk and the Queens Quay streetcar stop is 2 minutes away. The unit has an in-unit washer and dryer, a full kitchen and a work desk. Stays of 28 nights or more get 15% off.`],
+ ['이런 분께 맞아요','없음','한 학기 체류 · 도심 파견·원격근무 · 월 단위 생활','H6',
+  ()=>`<ul><li>토론토대·TMU·George Brown에서 한 학기(4개월)를 지낼 학생</li><li>다운타운에서 한 달 이상 파견·원격근무</li><li>걸어서 장보고 출퇴근하며 월 단위로 지낼 분</li></ul>`],
+ ['주변 생활권','없음 (관광지 이름만 있음)','역 · 전차 · 마트 · 대학 거리','H4 W1',
+  ()=>`<dl><dt>지하철</dt><dd>Union역 (Line 1) 도보 9분</dd><dt>전차</dt><dd>Queens Quay 정류장 도보 2분</dd><dt>마트</dt><dd>도보 5분</dd><dt>대학</dt><dd>토론토대 지하철 15분 · George Brown 도보 20분</dd></dl>`],
+ ['장기 숙박 조건','없음','최소 28박 · 월 15% 할인 · 격주 청소 · 28박 단위 연장','W3 H1·H3',
+  ()=>`<dl><dt>최소 숙박</dt><dd>28박</dd><dt>월 할인</dt><dd>28박 이상 15%</dd><dt>청소</dt><dd>격주 1회 포함</dd><dt>연장</dt><dd>28박 단위로 가능</dd></dl>`],
+ ['편의시설','자쿠지 · 사우나 · 수영장 · 무료 주차 · Wi-Fi · 에어컨','세탁기 · 건조기 · 주방 · 책상을 맨 앞에 (보유 항목 100%)','H5',
+  ()=>`<span class="add">세탁기</span> · <span class="add">건조기</span> · <span class="add">주방</span> · <span class="add">책상</span> · Wi-Fi · 에어컨 · 수영장 · 사우나 · 주차`],
+ ['게스트 후기','없음 (리뷰 34개는 있으나 인용 없음)','장기 게스트 리뷰 원문 1문장 인용','W2',
+  ()=>`<q>Nine minutes to Union every morning, and the in-unit laundry made a 4-month stay simple.</q> <span class="meta">— 4개월 체류 게스트</span>`],
+ ['자주 묻는 질문','없음','한 학기 체류 · 월 할인 조건','W3',
+  ()=>`<div class="qa"><b>한 학기(4개월) 동안 머물 수 있나요?</b>네. 28박 단위로 연장할 수 있습니다.</div><div class="qa"><b>월 할인은 어떻게 적용되나요?</b>28박 이상 예약하면 15%가 자동으로 할인됩니다.</div>`]
+];
+$('#editRows').innerHTML=LP.map(r=>`<tr><td>${r[0]}</td><td class="b">${r[1]}</td><td class="a">${r[2]}</td><td class="r"><span class="tag mu">${r[3]}</span></td></tr>`).join('');
+
+$('#sentRows').innerHTML=[[.70,'워터프런트 · 도심 위치'],[.50,'평점 4.71 · 리뷰 34개'],[-.60,'월 단위 할인·조건 정보 없음'],[-.45,'관광지 위주 · 생활 정보 없음']]
+ .map(([v,l])=>`<div style="display:grid;grid-template-columns:1fr 1fr;align-items:center;padding:8px 0;border-bottom:1px solid var(--line2)">
+  <div style="font-size:13px">${l}</div>
+  <div style="position:relative;height:18px"><div style="position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--line)"></div>
+   <div style="position:absolute;top:5px;height:8px;border-radius:2px;background:${v>0?'var(--pos)':'var(--neg)'};${v>0?`left:50%;width:${v*50}%`:`right:50%;width:${-v*50}%`}"></div>
+   <span style="position:absolute;top:0;font-size:11.5px;font-weight:700;color:${v>0?'var(--pos)':'var(--neg)'};${v>0?`left:${50+v*50+2}%`:`right:${50-v*50+2}%`}">${v>0?'+':'−'}${Math.abs(v).toFixed(2)}</span></div></div>`).join('');
+
+const T=[ // topic, basis, before n, after n, state
+ ['의료진 파견 · 출장','H7 기각',5,5,'측정만'],
+ ['28박 가성비 장기 체류','H1·H3',4,5,'방어'],
+ ['생활형 시설 · 집처럼','H5',2,6,'추격'],
+ ['도심 역세권 출퇴근','H4',2,4,'추격'],
+ ['원격근무 · 한 달 살기','—',1,1,'추격'],
+ ['유학생 · 학기 단위','H6',1,3,'추격']];
+$('#topicRows').innerHTML=T.map(t=>{const r=(t[2]/30*100).toFixed(1);const st=t[4]=='방어'?'pos':t[4]=='추격'?'neg':'mu';
+ return `<tr><td style="font-weight:600">${t[0]}</td><td><span class="tag ${t[1].includes('기각')?'neg':t[1]=='—'?'mu':'ac'}">${t[1]}</span></td>
+ <td><div style="display:flex;align-items:center;gap:10px">${bar(r/20*100,st=='neg'?'mu':'')}<span style="font-weight:650;width:40px;text-align:right">${r}%</span></div></td>
+ <td><span class="tag ${st}">${t[4]}</span></td></tr>`}).join('');
+
+/* ---- 4. sample ---- */
+let lm=1;
+function drawLP(){
+  $('#lp').innerHTML=LP.map(r=>{
+    const miss=r[1].startsWith('없음');
+    const body=lm?r[4](r[2]):(miss?`<span class="miss">${r[1]}</span>`:(r[0]=='제목'?r[4](r[1]):r[1]));
+    return `<div class="${lm?'chg':''}"><div class="k">${r[0]}</div><div class="c">${body}</div><div class="t">${lm?r[3].split(' ').map(t=>`<span class="tag mu">${t}</span>`).join(''):''}</div></div>`}).join('');
+  const add=LP.filter(r=>r[1].startsWith('없음')).length;
+  $('#lpSub').textContent=lm?`바뀐 항목 ${LP.length}개 · 추가 ${add} · 수정 ${LP.length-add} · 오른쪽은 근거 Weak Point`:'현재 숙소 페이지 · 회색은 비어 있는 항목';
+}
+$('#lpSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{lm=+b.dataset.m;$('#lpSeg .on').classList.remove('on');b.classList.add('on');drawLP()});
+drawLP();
+
+const tMax=24;
+$('#dbRows').innerHTML=T.map(t=>{const a=t[2]/30*100,b=t[3]/30*100;
+ return `<div style="display:grid;grid-template-columns:140px 1fr 92px;gap:12px;align-items:center;padding:7px 0">
+ <span style="font-size:13px;color:var(--ink2)">${t[0].split(' · ')[0].replace(' 장기 체류','')}</span>
+ <div class="db"><div class="base"></div>${b>a?`<div class="ln" style="left:${a/tMax*100}%;width:${(b-a)/tMax*100}%"></div>`:''}<div class="dt a" style="left:${a/tMax*100}%"></div><div class="dt b" style="left:${b/tMax*100}%;${b==a?'opacity:.35':''}"></div></div>
+ <span style="font-size:12.5px;text-align:right;color:var(--mu)">${a.toFixed(1)} → <b style="color:${b>a?'var(--ac)':'var(--mu)'}">${b.toFixed(1)}%</b></span></div>`}).join('');
+
+$('#stageRows').innerHTML=[['동네명 포함',22.2,27.8],['동네명 없음',2.4,7.1],['탐색',3.3,8.3],['평가',15.0,20.0],['결정',6.7,11.7]]
+ .map(([l,a,b])=>`<div style="display:grid;grid-template-columns:100px 1fr 92px;gap:12px;align-items:center;padding:7px 0">
+ <span style="font-size:13px;color:var(--ink2)">${l}</span>
+ <div class="db"><div class="base"></div><div class="ln" style="left:${a/30*100}%;width:${(b-a)/30*100}%"></div><div class="dt a" style="left:${a/30*100}%"></div><div class="dt b" style="left:${b/30*100}%"></div></div>
+ <span style="font-size:12.5px;text-align:right;color:var(--mu)">${a.toFixed(1)} → <b style="color:var(--ac)">${b.toFixed(1)}%</b></span></div>`).join('')
+ +`<p class="note">답변 노출 신호: 노출 7 → 14 · 언급만 8 → 10 · 인용만 2 → 2 · 미노출 163 → 154</p>`;
+
+const E=['ChatGPT','Gemini','Perplexity'];
+const Q=[
+ {tp:'유학생 · 탐색',q:'토론토대 교환학생인데 한 학기 지낼 가구 완비 숙소 추천해줘',st:['미노출','2번째 언급 · 인용'],h:'H6',
+  a:[`토론토대(U of T) 근처라면 학생 레지던스와 월 단위 숙소를 비교해 보세요. 예를 들어 <u>Harbourfront의 1베드 콘도</u>는 <u>토론토대까지 지하철 15분</u>이고 <u>28박 이상 월 15% 할인</u>이 있어 한 학기 체류에 맞습니다<span class="cite">1</span>. 투숙객도 <u>“4개월 동안 세탁기가 있어 편했다”</u>고 남겼습니다.`,
+     `토론토대 인근 한 학기 숙소 후보: ① 학생 전용 레지던스 ② <u>Harbourfront 1베드 (최소 28박, Union역 도보 9분)</u><span class="cite">1</span> ③ 셰어하우스. ②는 <u>세탁기·건조기·주방·책상</u>이 있어 장기 생활에 편합니다.`,
+     `한 학기(약 4개월)라면 월 단위 할인이 있는 곳이 유리합니다<span class="cite">1</span><span class="cite">2</span>. <u>Harbourfront 콘도는 토론토대 지하철 15분, 월 15% 할인</u><span class="cite">1</span>으로 학생 레지던스보다 독립적인 선택지입니다.`]},
+ {tp:'도심 역세권 · 평가',q:'토론토 다운타운 출퇴근하기 좋은, 역 가까운 한 달 숙소 비교해줘',st:['미노출','3번째 언급'],h:'H4',
+  a:[`다운타운 출퇴근이 목적이면 Union역 도보권이 가장 편합니다. <u>Union역 도보 9분인 Harbourfront 1베드 콘도</u>는 <u>28박 이상 월 할인</u>이 있어 호텔 레지던스보다 월 부담이 덜합니다<span class="cite">1</span>.`,
+     `역세권 후보: Union역·King역 일대. <u>마트 도보 5분, 전차 정류장 2분</u>인 Harbourfront 콘도<span class="cite">1</span>가 생활하기 편합니다.`,
+     `도심 숙소는 관광객용 단기 숙소가 많아 월 단위 조건을 먼저 확인하세요<span class="cite">2</span>. <u>Union역 9분 · 28박 이상 월 15% 할인</u>으로 소개된 숙소<span class="cite">1</span>가 비교 후보입니다.`]},
+ {tp:'집처럼 · 평가',q:'Toronto monthly rental with in-unit laundry and a full kitchen — which is better value?',st:['언급 없음','1번째 언급 · 인용'],h:'H5',
+  a:[`If you need a real home setup, check in-unit laundry first. <u>A Harbourfront 1-bed lists an in-unit washer & dryer, a full kitchen and a work desk</u>, with <u>15% off for 28+ nights</u><span class="cite">1</span>.`,
+     `Value pick: <u>Harbourfront condo — washer/dryer, full kitchen, 9-min walk to Union Station</u><span class="cite">1</span>. Corporate furnished rentals offer similar amenities at higher monthly rates<span class="cite">2</span>.`,
+     `For monthly stays, laundry and a kitchen matter more than a jacuzzi or a view<span class="cite">2</span>. <u>The Harbourfront 1-bed includes a washer, dryer and full kitchen</u><span class="cite">1</span>.`]},
+ {tp:'28박 가성비 · 결정',q:'토론토 한 달 살기, 28박 할인 있는 곳 중 어디로 예약할까?',st:['5번째 언급','2번째 언급 · 인용'],h:'H1·H3',
+  a:[`한 달이면 28박 이상 할인이 있는 곳이 유리합니다. <u>Harbourfront 1베드는 28박 이상 월 15% 할인과 격주 청소 포함</u><span class="cite">1</span>으로, 호텔 레지던스보다 월 비용이 낮습니다.`,
+     `추천: 기업형 가구 렌탈(관리 편의) 또는 <u>Harbourfront 콘도(월 할인·청소 포함)</u><span class="cite">1</span>.`,
+     `<u>월 할인과 청소·연장 조건이 명시된 Harbourfront 콘도</u><span class="cite">1</span>가 조건 비교가 쉬운 후보입니다.`]},
+ {tp:'의료진 · 탐색 (H7 기각)',q:'토론토 종합병원 도보권, 한 달 머물 1베드 추천해줘',st:['언급 2/3 · 인용 1/3','변화 없음'],h:'H7',
+  a:[`이 질문은 측정 예시입니다(언급률 67%, 인용률 33%). 의료진 토픽은 H7이 기각돼 별도 문구를 넣지 않았고, 수정 후에도 결과는 그대로입니다.`,
+     `변화 없음. 의료진 토픽은 측정만 하고 최적화하지 않습니다.`,
+     `변화 없음. 의료진 토픽은 측정만 하고 최적화하지 않습니다.`]}
+];
+let qi=0,ei=0;
+function drawQ(){
+  $('#qList').innerHTML=Q.map((x,i)=>`<button class="${i==qi?'on':''}" data-i="${i}"><div class="tp">${x.tp}</div><div class="q">${x.q}</div></button>`).join('');
+  const x=Q[qi];
+  $('#qView').innerHTML=`<div class="ask">“${x.q}”</div>
+   <div class="meta"><span class="tag ${x.h=='H7'?'neg':'ac'}">${x.h}</span><span class="tag mu">${x.tp}</span></div>
+   <div class="res"><div><div class="t">수정 전</div><div class="v" style="color:var(--mu)">${x.st[0]}</div></div><div><div class="t">수정 후</div><div class="v" style="color:${x.h=='H7'?'var(--mu)':'var(--ac)'}">${x.st[1]}</div></div></div>
+   <div class="ans"><div class="eng">${E[ei]} · 예시 답변</div>${x.a[ei]}</div>
+   <p class="note"><span style="background:var(--ac-bg);padding:0 3px;border-radius:3px">강조</span>는 숙소 페이지에서 가져간 문장, 숫자 박스는 인용 출처입니다.</p>`;
+  $('#qList').querySelectorAll('button').forEach(b=>b.onclick=()=>{qi=+b.dataset.i;drawQ()});
+}
+$('#engSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{ei=+b.dataset.e;$('#engSeg .on').classList.remove('on');b.classList.add('on');drawQ()});
+drawQ();
+
+const MT=['28박 가성비','집처럼','원격근무','유학생','도심 역세권','의료진'];
+// f 자주 · h 가끔 · o 없음 (MT 순서)
+const MX=[['“28+ nights · 월 15% 할인”','fhhhfo'],['Union역 도보 9분','hhhffo'],['토론토대 지하철 15분','ooofoo'],['세탁기·건조기·주방·책상','ffhhho'],['마트 5분 · 전차 2분 도보','hfhofo'],['실제 게스트 후기 인용','hhofho']];
+$('#mxHead').innerHTML=`<tr><th>숙소 페이지의 사실</th>${MT.map(t=>`<th>${t}</th>`).join('')}</tr>`;
+$('#mxBody').innerHTML=MX.map(([f,c])=>`<tr><td>${f}</td>${[...c].map(v=>`<td>${v=='o'?'':`<span class="dot ${v}"></span>`}</td>`).join('')}</tr>`).join('');
+
+/* ---- 5. feedback ---- */
+$('#drvRows').innerHTML=[
+ ['장기 할인 설계','28박 이상 할인율','H1·H3','현재 미표기 → 할인율 명시','월 15% 명시','pos'],
+ ['AI 노출','① 언급률 · 인용률','AEO','PoC 기준선 → +5%p (선행 8주)','8.3% → 13.3% (시뮬레이션)','pos'],
+ ['콘텐츠 품질','AI 노출 진단 점수','AEO','42 → 70 / 100 (진단 직후)','70','pos'],
+ ['생활형 편의시설 충족률','주방 · 세탁기 (업무공간 제외)','H5','보유 항목 100% 표기','100%','pos'],
+ ['설명 내 거리·시간 수치','“도보 10분” 등 포함 여부','GEO','24.6% → 포함','포함','pos'],
+ ['리뷰 신호','최근 90일 리뷰 · 평점','리뷰','동네 중위 이상 유지','측정 중','mu']
+].map(d=>`<tr><td><b>${d[0]}</b><small>${d[1]}</small></td><td><span class="tag ac">${d[2]}</span></td><td>${d[3]}</td><td><span class="tag ${d[5]}">${d[4]}</span></td></tr>`).join('');
+
+/* ---- routing ---- */
+const R={dashboard:['dashboard','분석 대시보드'],'weak-peer':['weak','Weak Point · 타 장기숙박 대비','peer'],'weak-ai':['weak','Weak Point · AI 알고리즘 분석','ai'],report:['report','최종 분석 리포트'],sample:['sample','수정 샘플 페이지'],feedback:['feedback','월간 성과 리포트']};
+function route(){
+  const h=location.hash.slice(1);
+  if($('#paperDim').classList.contains('on')){$('#paperDim').classList.remove('on');document.body.style.overflow=''}
+  if(!R[h]){document.body.classList.add('intro');if($('#dim').classList.contains('on'))return;resetStart();scrollTo(0,0);return}
+  document.body.classList.remove('intro');
+  const [pg,name,tab]=R[h];
+  document.querySelectorAll('.page').forEach(s=>s.classList.toggle('on',s.id==pg));
+  document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('on',a.dataset.p==pg));
+  if(tab){document.querySelectorAll('.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.t==tab));
+    document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id=='p-'+tab));}
+  $('#crumb').textContent=name;scrollTo(0,0);
+}
+addEventListener('hashchange',route);route();
+</script>
+</body>
+</html>
