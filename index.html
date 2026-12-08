@@ -460,10 +460,11 @@ table.wk tr.df td:first-child{color:var(--mu);font-weight:500}
 }
 
 /* ---------- 도시별 장기 기준 설정 ---------- */
-.rule{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:4px;font-size:12.5px;color:var(--mu)}
-.rule b{color:var(--ink2);font-weight:600}
-.lnk{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:600;color:var(--ac)}
-.lnk:hover{text-decoration:underline;text-underline-offset:2px}
+.start-top{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.cfg-btn{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 12px;border:1px solid var(--line);border-radius:8px;font-size:13px;color:var(--ink2);transition:border-color .15s}
+.cfg-btn:hover{border-color:var(--ink);color:var(--ink)}
+.cfg-btn b{font-weight:650;color:var(--ink);padding-left:8px;border-left:1px solid var(--line)}
+@media (max-width:560px){.cfg-btn span{display:none}.cfg-btn b{padding-left:0;border-left:0}}
 .cities{margin-top:16px;border-top:1px solid var(--line2)}
 .city{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line2)}
 .city .pick{flex:1;display:flex;align-items:center;gap:12px;text-align:left;padding:2px 0}
@@ -484,7 +485,7 @@ table.wk tr.df td:first-child{color:var(--mu);font-weight:500}
 
 <!-- ======================= 0. 입력 · 장기숙박 검수 ======================= -->
 <main class="start" id="start">
-  <div class="brand"><b>Longstay</b><i>AEO</i></div>
+  <div class="start-top"><div class="brand"><b>Longstay</b><i>AEO</i></div><button type="button" class="cfg-btn" id="cfgBtn" aria-haspopup="dialog" aria-label="도시 설정, 현재 진단 기준"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.5v1.8M8 12.7v1.8M1.5 8h1.8M12.7 8h1.8M3.4 3.4l1.3 1.3M11.3 11.3l1.3 1.3M3.4 12.6l1.3-1.3M11.3 4.7l1.3-1.3"/></svg><span>도시 설정</span><b id="ruleTxt"></b></button></div>
   <div class="start-in">
     <div class="eyebrow">장기숙박 호스트를 위한 AI 검색 노출 진단</div>
     <h1>“토론토에서 한 달 지낼 곳 추천해줘.”<br>AI의 답변에 <mark class="p">당신의 숙소</mark>는 있나요?</h1>
@@ -499,7 +500,6 @@ table.wk tr.df td:first-child{color:var(--mu);font-weight:500}
     </form>
 
     <div id="startBody">
-      <div class="rule"><span>진단 기준</span><b id="ruleTxt"></b><button type="button" class="lnk" id="cfgBtn" aria-haspopup="dialog"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.5v1.8M8 12.7v1.8M1.5 8h1.8M12.7 8h1.8M3.4 3.4l1.3 1.3M11.3 11.3l1.3 1.3M3.4 12.6l1.3-1.3M11.3 4.7l1.3-1.3"/></svg>도시 설정</button></div>
       <div class="samples">
         <div class="t">예시 숙소로 해보기</div>
         <button type="button" data-u="airbnb.ca/rooms/demo-harbourfront">Harbourfront 1베드 콘도<small>최소 28박</small></button>
