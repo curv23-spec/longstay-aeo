@@ -420,7 +420,7 @@ tr.hl td{background:#FAFBFF}
 
     <form id="urlForm" novalidate autocomplete="off">
       <label class="field" id="field">
-        <input id="url" type="text" inputmode="url" spellcheck="false" placeholder="숙소 페이지 링크" aria-label="숙소 링크">
+        <input id="url" type="text" inputmode="url" spellcheck="false" placeholder="airbnb.com/rooms/… 숙소 링크" aria-label="숙소 링크">
         <button class="btn" id="go" type="submit">내 숙소 진단받기</button>
       </label>
       <div class="msg" id="msg" role="status"></div>
@@ -429,8 +429,8 @@ tr.hl td{background:#FAFBFF}
     <div id="startBody">
       <div class="samples">
         <div class="t">예시 숙소로 해보기</div>
-        <button type="button" data-u="curv23-spec.github.io/longstay-aeo-demo/">Harbourfront 1베드 콘도<small>최소 28박</small></button>
-        <button type="button" data-u="curv23-spec.github.io/longstay-aeo-demo/short/">Harbourfront 스튜디오<small>최소 2박</small></button>
+        <button type="button" data-u="airbnb.ca/rooms/demo-harbourfront">Harbourfront 1베드 콘도<small>최소 28박</small></button>
+        <button type="button" data-u="airbnb.ca/rooms/demo-studio">Harbourfront 스튜디오<small>최소 2박</small></button>
       </div>
       <ol class="pipe"><li><b>1</b>숙소 진단</li><li><b>2</b>AEO 처방</li><li><b>3</b>페이지 적용</li><li><b>4</b>성과 피드백</li></ol>
     </div>
@@ -801,9 +801,11 @@ async function readPage(url,L){
 async function runCheck(e){
   e.preventDefault();
   const raw=$('#url').value.trim();
+  // 시연용 링크(airbnb.*/rooms/demo-…)는 GitHub의 가상 숙소 페이지로 연결한다. 실제 숙소 번호는 쓰지 않는다
+  const a=raw.match(/airbnb\.[a-z.]+\/rooms\/demo-(harbourfront|studio)(?![a-z])/i);
   const m=raw.match(/curv23-spec\.github\.io\/longstay-aeo-demo(\/short)?/i);
-  if(!m){setMsg(/airbnb\./i.test(raw)?'1차 프로토타입은 에어비앤비 페이지를 직접 수집하지 않습니다. 아래 예시 숙소로 진단해 주세요.':'숙소 페이지 링크를 넣어주세요.',1);return}
-  const key=m[1]?'short/':'',run=++runId;
+  if(!a&&!m){setMsg(/airbnb\./i.test(raw)?'1차 프로토타입은 실제 에어비앤비 페이지를 수집하지 않습니다. 아래 예시 숙소(시연용 링크)로 진단해 주세요.':'숙소 페이지 링크를 넣어주세요.',1);return}
+  const key=(a?/studio/i.test(a[1]):m[1])?'short/':'',run=++runId;
   setMsg('');$('#go').disabled=true;$('#url').disabled=true;$('#startBody').hidden=true;
   const ck=$('#check');ck.hidden=false;
   ck.innerHTML=['숙소 페이지 불러오기','최소 숙박일 확인','장기숙박 전용 판정'].map(t=>`<div><span class="ic"></span><span>${t}</span><span class="v"></span></div>`).join('');
@@ -812,7 +814,7 @@ async function runCheck(e){
   if(run!==runId)return;
   const C=CITY[L.city],long=L.min>=C.min;
   const steps=[
-    [L.live?'페이지에서 직접 읽음':'오프라인 · 미리 분석한 값 사용',true],
+    [(a?'시연용 링크 → 가상 숙소 페이지 · ':'')+(L.live?'직접 읽음':'오프라인 · 미리 분석한 값'),true],
     [`${L.min}박 · ${C.name} 장기 기준 ${C.min}박 이상`,long],
     [long?`통과 · ${C.min}박 이상만 예약 가능`:'',long]
   ];
