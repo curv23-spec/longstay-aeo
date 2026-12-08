@@ -406,6 +406,58 @@ tr.hl td{background:#FAFBFF}
   .geo > div:first-child,.rm > div:first-child,.tl > div:first-child{border-top:0}
   .kpis.k3 .kpi{border-left:0;border-top:1px solid var(--line)}.kpis.k3 .kpi:first-child{border-top:0}
 }
+
+/* ---------- 월간 성과 리포트 · 기존 vs 수정 페이지 ---------- */
+.nav a .c.pro{background:var(--ac-bg);color:var(--ac)}
+.period{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:24px}
+.period .k{font-size:12.5px;font-weight:600;color:var(--mu)}
+.seg .sep{width:1px;background:var(--line);margin:4px 4px}
+.seg button.lock{display:inline-flex;align-items:center;gap:4px;color:var(--mu2)}
+.seg button.lock:hover{color:var(--ink2)}
+.kpi .cmp{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px;font-size:12.5px;color:var(--ink2)}
+.lgd{display:flex;gap:18px;font-size:12.5px;color:var(--ink2)}
+.lgd i{display:inline-block;width:18px;border-top:2px solid var(--ac);vertical-align:middle;margin-right:6px}
+.lgd i.b{border-top:2px dashed #7A828B}
+.chart{position:relative;margin-top:10px}
+.chart svg{display:block;width:100%;overflow:visible}
+.chart .ax{font-size:11.5px;fill:var(--mu)}
+.chart .ax.on{fill:var(--ink);font-weight:650}
+.chart .lb{font-size:12px;fill:var(--ink2)}
+.chart .lb tspan{font-weight:700;fill:var(--ink)}
+.chart .hit{cursor:pointer}
+.tip{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 18px rgba(21,23,28,.1);padding:9px 11px;font-size:12px;min-width:150px;z-index:2}
+.tip b{display:block;font-size:12px;margin-bottom:4px}
+.tip div{display:flex;justify-content:space-between;gap:14px;color:var(--ink2)}
+.tip div span:first-child{display:flex;align-items:center;gap:6px}
+.tip i{display:inline-block;width:12px;border-top:2px solid var(--ac)}
+.tip i.b{border-top:2px dashed #7A828B}
+.tip .df{margin-top:4px;padding-top:4px;border-top:1px solid var(--line2);color:var(--pos);font-weight:650}
+table.wk th,table.wk td{text-align:right}
+table.wk th:first-child,table.wk td:first-child{text-align:left}
+table.wk .on{background:#F6F8FF;color:var(--ink);font-weight:650}
+table.wk tr.df td{color:var(--pos);font-weight:650}
+table.wk tr.df td:first-child{color:var(--mu);font-weight:500}
+.plans{display:grid;grid-template-columns:repeat(4,1fr)}
+.plan{padding:20px 20px 22px;border-left:1px solid var(--line);display:flex;flex-direction:column}
+.plan:first-child{border-left:0}
+.plan.rec{background:#FAFBFF;box-shadow:inset 0 0 0 1.5px var(--ac);border-radius:var(--r)}
+.plan .h{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700}
+.plan .pr{margin-top:8px;font-size:12.5px;color:var(--mu)}
+.plan .pr b{font-size:24px;font-weight:700;letter-spacing:-.02em;color:var(--ink);margin-right:2px}
+.plan ul{list-style:none;margin:14px 0 18px;flex:1}
+.plan li{font-size:12.5px;color:var(--ink2);padding:3px 0 3px 16px;position:relative}
+.plan li::before{content:"";position:absolute;left:2px;top:9px;width:7px;height:4px;border-left:1.5px solid var(--ac);border-bottom:1.5px solid var(--ac);transform:rotate(-45deg)}
+.plan .btn{width:100%}
+.btn.ac{background:var(--ac)}
+.btn.ghost{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.btn.ghost:disabled{opacity:1;color:var(--mu);background:var(--line2);box-shadow:none}
+.roi{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;padding:16px 20px;border-top:1px solid var(--line);font-size:13px;color:var(--ink2)}
+.roi b{font-size:16px;color:var(--pos)}
+.modal .act-row{gap:8px}
+@media (max-width:900px){
+  .plans{grid-template-columns:1fr}
+  .plan{border-left:0;border-top:1px solid var(--line)}.plan:first-child{border-top:0}
+}
 </style>
 </head>
 <body class="intro">
@@ -448,6 +500,17 @@ tr.hl td{background:#FAFBFF}
   </div>
 </div>
 
+<div class="dim" id="proDim">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="proTitle" aria-describedby="proDesc">
+    <span class="tag ac">Pro</span>
+    <h2 id="proTitle"></h2>
+    <p id="proDesc"></p>
+    <div class="why"><div><span>Pro 요금</span><b>C$29 / 월 · 예시 요금</b></div><div><span>추가 기능</span><b>주간 AI 노출 추적 · 3·6·12개월 추세</b></div><div><span>이 숙소 1개월 효과</span><b style="color:var(--pos)">월환산 매출 +$103 · 구독료의 3.6배</b></div></div>
+    <div class="act-row"><button class="btn sm ghost" id="proClose" type="button">닫기</button><button class="btn sm ac" id="proGo" type="button">요금제 보기</button></div>
+    <p class="note">시연용 프로토타입이라 실제 결제는 되지 않습니다.</p>
+  </div>
+</div>
+
 <div class="dim" id="dim">
   <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="mTitle" aria-describedby="mDesc">
     <span class="tag neg">진단 불가</span>
@@ -471,7 +534,7 @@ tr.hl td{background:#FAFBFF}
     <div class="nav-label">3 페이지 적용</div>
     <a href="#sample" data-p="sample">수정 샘플 페이지</a>
     <div class="nav-label">4 성과 피드백</div>
-    <a href="#feedback" data-p="feedback">월간 성과 리포트</a>
+    <a href="#feedback" data-p="feedback">월간 성과 리포트<span class="c pro">Pro</span></a>
   </nav>
   <div class="listing">
     <b>Harbourfront 1베드 콘도</b>
@@ -729,24 +792,60 @@ tr.hl td{background:#FAFBFF}
 
 <!-- ======================= 5. 성과 피드백 ======================= -->
 <section class="page" id="feedback">
-  <div class="eyebrow">4. 성과 피드백 · 월간 성과 리포트 · 매월 10일 갱신</div>
-  <h1>AI 답변에 보이면 장기 예약이 늘고 매출이 오른다. 목표는 점유일 <mark class="p">112일 → 140일</mark>, 월 매출 <mark class="p">$875 → $1,094</mark>.</h1>
-  <p class="lede">장기는 단기보다 1박 단가가 67% 낮아, 결국 공실을 얼마나 줄이느냐의 싸움입니다. AEO 처방의 효과는 호스트 KPI 3개로 판정합니다.</p>
+  <div class="eyebrow">4. 성과 피드백 · 월간 성과 리포트 · 무료 체험 1개월</div>
+  <h1>수정 페이지를 한 달 유지하자 AI 노출률 <mark class="p">8.3% → 11.7%</mark>, 월환산 매출 <mark class="p">$875 → $978</mark>로 올랐다.</h1>
+  <p class="lede">같은 숙소에서 기존 페이지(AEO 미적용)를 그대로 둔 경우와, 수정 페이지로 바꿔 한 달 유지한 경우를 주차별로 비교합니다. 기존 페이지 값은 적용 전 8주 추세로 만든 기준선이고, 모든 값은 PoC 전 시뮬레이션입니다.</p>
 
-  <div class="box kpis k3">
-    <div class="kpi"><div class="l">① AI 언급률 · 주간 · 동인</div><div class="v">8.3<small>%</small></div><div class="tg">목표 <b>+5%p</b> · 선행 8주 PoC</div><div class="d">내 숙소 언급 답변 ÷ 전체 180답변</div></div>
-    <div class="kpi"><div class="l">② 장기 점유일 · 월간 · 결과</div><div class="v">112<small>일</small></div><div class="tg">목표 <b>140일</b> · 후행 12개월</div><div class="d">리뷰 기반 추정 점유일 (365일, 하한)</div></div>
-    <div class="kpi"><div class="l">③ 월환산 매출 · 월간 · 결과</div><div class="v">$875</div><div class="tg">목표 <b>$1,094 (+25%)</b> · 후행 12개월</div><div class="d">비교: 동네 상위 25% $1,749</div></div>
+  <div class="period">
+    <span class="k">기간</span>
+    <div class="seg" id="fbPeriod"><button type="button" data-w="1">1주차</button><button type="button" data-w="2">2주차</button><button type="button" data-w="3">3주차</button><button type="button" data-w="4" class="on">4주차 · 1개월</button><span class="sep"></span><button type="button" class="lock" data-l="3개월"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>3개월</button><button type="button" class="lock" data-l="6개월"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>6개월</button><button type="button" class="lock" data-l="12개월"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>12개월</button></div>
+    <span class="tag mu">3개월 이후는 Pro</span>
+  </div>
+
+  <div class="box kpis k3" id="fbKpi" style="margin-top:16px"></div>
+
+  <div class="sec box pad">
+    <div class="sec-h">
+      <div><h2>기간별 추이 · 기존 페이지 vs 수정 페이지</h2><div class="sub" id="fbSub"></div></div>
+      <div class="seg" id="fbMetric"><button type="button" data-m="ai" class="on">AI 노출률</button><button type="button" data-m="ctr">검색 클릭률</button><button type="button" data-m="rev">월환산 매출</button></div>
+    </div>
+    <div class="lgd"><span><i></i>수정 페이지 (AEO 적용)</span><span><i class="b"></i>기존 페이지 유지 (기준선)</span></div>
+    <div class="chart" id="fbChart"></div>
+    <div class="tbl" style="margin-top:14px"><table class="wk" id="fbTbl"></table></div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h"><div><h2>무엇이 숫자를 움직였나</h2><div class="sub">수정 페이지에서 바뀐 항목 → 먼저 움직인 지표</div></div></div>
+    <div class="box tl">
+      <div><i>1~2주차</i><b>검색 클릭률 2.1% → 2.7%</b><p>제목을 “28+ nights · Union역 9분”으로 바꿔 장기 검색에서 클릭이 늘었습니다.</p></div>
+      <div><i>2~4주차</i><b>AI 노출률 8.3% → 11.7%</b><p>거리·할인·후기를 사실 문장으로 쓰자 AI가 숙소를 인용하기 시작했습니다. 목표 +5%p는 8주 판정입니다.</p></div>
+      <div><i>3~4주차</i><b>향후 30일 예약률 30.7% → 34.3%</b><p>28박 할인과 장기 조건이 문의를 예약으로 바꿨습니다. 점유일·매출의 최종 판정은 12개월입니다.</p></div>
+    </div>
   </div>
 
   <div class="sec box pad">
     <h2>매출 분해</h2>
-    <div class="sub">1박 가격 × 30일 × 점유율 (점유일 ÷ 365)</div>
+    <div class="sub">1박 가격 × 30일 × 예약률 · AEO는 가격이 아니라 예약률을 움직입니다</div>
     <div class="formula" style="margin-top:16px">
-      <span class="k">현재</span><div class="eq"><b>$95</b>1박 ×30 × <b>30.7%</b><small>112일</small> = <b>$875</b><small>/ 월</small></div>
-      <span class="k">목표</span><div class="eq"><b>$95</b>1박 ×30 × <b class="pos">38.4%</b><small>140일</small> = <b class="pos">$1,094</b><small>/ 월</small></div>
+      <span class="k">기존 페이지</span><div class="eq"><b>$95</b>1박 ×30 × <b>30.7%</b><small>연 112일</small> = <b>$875</b><small>/ 월</small></div>
+      <span class="k">1개월 후</span><div class="eq"><b>$95</b>1박 ×30 × <b class="pos">34.3%</b><small>향후 30일 예약률</small> = <b class="pos">$978</b><small>/ 월 · +$103</small></div>
+      <span class="k">12개월 목표</span><div class="eq"><b>$95</b>1박 ×30 × <b class="pos">38.4%</b><small>연 140일</small> = <b class="pos">$1,094</b><small>/ 월 · +25%</small></div>
     </div>
-    <p class="note">AEO는 1박 가격이 아니라 점유율을 움직이는 동인입니다. 동네 상위 25% 점유율은 61.4%입니다.</p>
+    <p class="note">1박 $95는 토론토 활성 장기 숙소(28~90박) 중 가격 보유 3,839개의 중위값입니다. 동네 상위 25% 점유율은 61.4%입니다.</p>
+  </div>
+
+  <div class="sec" id="plans">
+    <div class="sec-h"><div><h2>성과 추적은 유료 기능입니다</h2><div class="sub">지금 보는 1개월 비교는 무료 체험 범위입니다. 3개월 이후 추세와 주간 AI 노출 추적은 Pro에서 이어집니다</div></div></div>
+    <div class="box">
+      <div class="plans">
+        <div class="plan"><div class="h">무료</div><div class="pr"><b>C$0</b></div><ul><li>숙소 진단 1회</li><li>Weak Point 11개</li><li>최종 분석 리포트</li><li>성과 비교 1개월 체험</li></ul><button class="btn sm ghost" type="button" disabled>이용 중</button></div>
+        <div class="plan"><div class="h">Basic</div><div class="pr"><b>C$15</b>/ 월</div><ul><li>수정 문구 원클릭 복사</li><li>월 1회 AI 노출 측정</li><li>월간 성과 리포트 (1개월 비교)</li></ul><button class="btn sm ghost" type="button" data-plan="Basic">Basic 시작하기</button></div>
+        <div class="plan rec"><div class="h">Pro<span class="tag ac">추천</span></div><div class="pr"><b>C$29</b>/ 월</div><ul><li>Basic 전체</li><li>주간 AI 노출 추적 (LLM 3개)</li><li>기간별 성과 3·6·12개월</li><li>매출·예약률 분석</li><li>경쟁 숙소 모니터링</li></ul><button class="btn sm ac" type="button" data-plan="Pro">Pro 시작하기</button></div>
+        <div class="plan"><div class="h">Enterprise</div><div class="pr"><b>C$99</b>/ 월</div><ul><li>숙소 5개 이상</li><li>숙소별 비교 리포트</li><li>전담 매니저</li></ul><button class="btn sm ghost" type="button" data-plan="Enterprise">문의하기</button></div>
+      </div>
+      <div class="roi">이 숙소의 1개월 추가 월환산 매출 <b>+$103</b><span>Pro 구독료 C$29의 3.6배</span></div>
+    </div>
+    <p class="note">예시 요금입니다. 발표의 요금제 구성비(Basic 60% · Pro 35% · Enterprise 5%)에서 ARPU가 C$24.1이 되도록 잡았습니다. 결제 기능은 동작하지 않습니다.</p>
   </div>
 
   <div class="sec">
@@ -761,7 +860,7 @@ tr.hl td{background:#FAFBFF}
       <div><i>선행 8주 PoC</i><b>AI 노출 · 관심</b><p>① 언급률, availability_30, 문의 수</p></div>
       <div><i>후행 12개월</i><b>예약 · 매출</b><p>② 장기 점유일, ③ 월환산 매출</p></div>
     </div>
-    <p class="note">월간 파이프라인: 매월 초 Inside Airbnb 스냅샷 수집 → 3일 안에 산식·기준선 재계산 → 매월 10일 대시보드·진단 갱신. 기준선은 토론토 활성 장기 숙소(28~90박) 4,793개, 1박 $95는 그중 가격 보유 3,839개의 중위값입니다. 예시 숙소의 운영값은 이 중위값으로 둔 예시입니다.</p>
+    <p class="note">월간 파이프라인: 매월 초 Inside Airbnb 스냅샷 수집 → 3일 안에 산식·기준선 재계산 → 매월 10일 대시보드·진단 갱신. 기준선은 토론토 활성 장기 숙소(28~90박) 4,793개입니다.</p>
   </div>
 </section>
 
@@ -1097,11 +1196,83 @@ $('#drvRows').innerHTML=[
  ['리뷰 신호','최근 90일 리뷰 · 평점','리뷰','동네 중위 이상 유지','측정 중','mu']
 ].map(d=>`<tr><td><b>${d[0]}</b><small>${d[1]}</small></td><td><span class="tag ac">${d[2]}</span></td><td>${d[3]}</td><td><span class="tag ${d[5]}">${d[4]}</span></td></tr>`).join('');
 
+/* ---- 5-1. 기존 페이지 vs 수정 페이지 · 1개월 (시뮬레이션) ---- */
+const FW=['적용 전','1주차','2주차','3주차','4주차'];
+// b 기존 페이지 유지(적용 전 8주 추세 기준선) · a 수정 페이지. AI 노출률은 답변 180개 기준(1개 = 0.56%p)
+const FM={
+ ai:{n:'AI 노출률',u:'%',sub:'AI 답변 180개 중 내 숙소 언급 · 주간',lo:6,hi:14,st:2,b:[8.3,8.3,7.8,8.9,8.3],a:[8.3,9.4,10.0,11.1,11.7]},
+ ctr:{n:'검색 클릭률',u:'%',sub:'플랫폼 검색 노출 대비 숙소 조회 · 주간',lo:1.5,hi:3.5,st:.5,b:[2.1,2.1,2.0,2.2,2.1],a:[2.1,2.4,2.7,2.9,3.1]},
+ rev:{n:'월환산 매출',u:'$',sub:'$95 × 30일 × 향후 30일 예약률',lo:800,hi:1000,st:50,b:[875,875,855,892,875],a:[875,875,903,941,978]}
+};
+const fv=(m,v)=>m.u=='$'?'$'+Math.round(v).toLocaleString('en-US'):v.toFixed(1)+'%';
+const fd=(m,d)=>(d>=0?'+':'−')+(m.u=='$'?'$'+Math.abs(Math.round(d)):Math.abs(d).toFixed(1)+'%p');
+const same=d=>Math.abs(d)<1e-6;
+let fw=4,fm='ai';
+function drawFbKpi(){
+  $('#fbKpi').innerHTML=Object.values(FM).map(m=>{const a=m.a[fw],b=m.b[fw],d=a-b;
+    return `<div class="kpi"><div class="l">${m.n} · ${FW[fw]}</div><div class="v">${fv(m,a)}</div><div class="cmp"><span>기존 페이지 ${fv(m,b)}</span><span class="tag ${same(d)?'mu':'pos'}">${same(d)?'아직 변화 없음':fd(m,d)}</span></div><div class="d">${m.sub}</div></div>`}).join('');
+}
+function drawFbTbl(){
+  const m=FM[fm],c=i=>i==fw?' class="on"':'';
+  $('#fbTbl').innerHTML=`<thead><tr><th>${m.n}</th>${FW.map((w,i)=>`<th${c(i)}>${w}</th>`).join('')}</tr></thead><tbody>
+   <tr><td>기존 페이지 유지</td>${m.b.map((v,i)=>`<td${c(i)}>${fv(m,v)}</td>`).join('')}</tr>
+   <tr><td>수정 페이지</td>${m.a.map((v,i)=>`<td${c(i)}>${fv(m,v)}</td>`).join('')}</tr>
+   <tr class="df"><td>차이</td>${m.a.map((v,i)=>`<td${c(i)}>${same(v-m.b[i])?'—':fd(m,v-m.b[i])}</td>`).join('')}</tr></tbody>`;
+  $('#fbSub').textContent=m.sub+' · 시뮬레이션';
+}
+function drawFbChart(){
+  const m=FM[fm],el=$('#fbChart'),W=Math.max(el.clientWidth,320),H=240,L=46,R=118,T=12,B=30,cw=(W-L-R)/4;
+  const x=i=>L+i*cw,y=v=>T+(1-(v-m.lo)/(m.hi-m.lo))*(H-T-B);
+  let g='';
+  for(let v=m.lo;v<=m.hi+1e-9;v+=m.st)g+=`<line x1="${L}" x2="${W-R+10}" y1="${y(v)}" y2="${y(v)}" stroke="${v==m.lo?'#E6E7EA':'#F0F1F3'}"/><text x="${L-10}" y="${y(v)+4}" text-anchor="end" class="ax">${m.u=='$'?'$'+v:+v.toFixed(1)+'%'}</text>`;
+  g+=`<rect x="${x(fw)-14}" y="${T}" width="28" height="${H-T-B}" rx="4" fill="#EDF1FE" opacity=".7"/>`;
+  FW.forEach((w,i)=>g+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle" class="ax${i==fw?' on':''}">${w}</text>`);
+  const path=a=>a.map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1)).join(' ');
+  g+=`<path d="${path(m.b)}" fill="none" stroke="#7A828B" stroke-width="2" stroke-dasharray="5 4" stroke-linejoin="round"/>`;
+  g+=`<path d="${path(m.a)}" fill="none" stroke="#2F54EB" stroke-width="2" stroke-linejoin="round"/>`;
+  m.b.forEach((v,i)=>g+=`<circle cx="${x(i)}" cy="${y(v)}" r="4" fill="#7A828B" stroke="#fff" stroke-width="2"/>`);
+  m.a.forEach((v,i)=>g+=`<circle cx="${x(i)}" cy="${y(v)}" r="4" fill="#2F54EB" stroke="#fff" stroke-width="2"/>`);
+  let ya=y(m.a[4]),yb=y(m.b[4]);if(Math.abs(ya-yb)<30){const mid=(ya+yb)/2;ya=mid-15;yb=mid+15}
+  g+=`<text x="${x(4)+12}" y="${ya+4}" class="lb"><tspan>${fv(m,m.a[4])}</tspan> 수정</text><text x="${x(4)+12}" y="${yb+4}" class="lb"><tspan>${fv(m,m.b[4])}</tspan> 기존</text>`;
+  g+=`<line id="fbX" x1="0" x2="0" y1="${T}" y2="${H-B}" stroke="#C9CCD1" visibility="hidden"/>`;
+  FW.forEach((w,i)=>g+=`<rect class="hit" data-i="${i}" x="${x(i)-cw/2}" y="${T}" width="${cw}" height="${H-T-B+B}" fill="transparent"/>`);
+  el.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${m.n} 주차별 추이, 기존 페이지 대비 수정 페이지. 값은 아래 표에 있습니다">${g}</svg><div class="tip" id="fbTip" hidden></div>`;
+  const tip=$('#fbTip'),cx=$('#fbX');
+  el.querySelectorAll('.hit').forEach(r=>{const i=+r.dataset.i;
+    r.onmouseenter=()=>{cx.setAttribute('x1',x(i));cx.setAttribute('x2',x(i));cx.setAttribute('visibility','visible');
+      const d=m.a[i]-m.b[i];
+      tip.innerHTML=`<b>${FW[i]}</b><div><span><i></i>수정 페이지</span><span>${fv(m,m.a[i])}</span></div><div><span><i class="b"></i>기존 페이지</span><span>${fv(m,m.b[i])}</span></div><div class="df"><span>차이</span><span>${same(d)?'—':fd(m,d)}</span></div>`;
+      tip.hidden=false;const left=x(i)+14+170>W?x(i)-14-tip.offsetWidth:x(i)+14;tip.style.left=left+'px';tip.style.top=(T+4)+'px'};
+    r.onmouseleave=()=>{tip.hidden=true;cx.setAttribute('visibility','hidden')};
+    r.onclick=()=>{if(i>0)setWeek(i)};
+  });
+}
+function drawFb(){drawFbKpi();drawFbTbl();drawFbChart()}
+function setWeek(w){fw=w;$('#fbPeriod').querySelectorAll('button[data-w]').forEach(b=>b.classList.toggle('on',+b.dataset.w==w));drawFb()}
+$('#fbPeriod').querySelectorAll('button[data-w]').forEach(b=>b.onclick=()=>setWeek(+b.dataset.w));
+$('#fbMetric').querySelectorAll('button').forEach(b=>b.onclick=()=>{fm=b.dataset.m;$('#fbMetric .on').classList.remove('on');b.classList.add('on');drawFbTbl();drawFbChart()});
+addEventListener('resize',()=>{if($('#feedback').classList.contains('on'))drawFbChart()});
+drawFb();
+
+let proBack=null;
+function openPro(title,desc,go){
+  proBack=document.activeElement;$('#proTitle').textContent=title;$('#proDesc').textContent=desc;$('#proGo').hidden=!go;
+  $('#proDim').classList.add('on');$('#proClose').focus();
+}
+function closePro(){$('#proDim').classList.remove('on');proBack&&proBack.focus()}
+$('#fbPeriod').querySelectorAll('button.lock').forEach(b=>b.onclick=()=>openPro(`${b.dataset.l} 추세는 Pro에서 볼 수 있습니다`,'무료 체험은 수정 후 1개월까지만 비교합니다. Pro를 구독하면 주간 AI 노출 추적이 계속되고, 3·6·12개월 동안 매출·검색 클릭률·AI 노출률이 어떻게 바뀌는지 볼 수 있습니다.',1));
+document.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>openPro(`${b.dataset.plan} ${b.dataset.plan=='Enterprise'?'문의':'구독 시작'}`,'시연용 프로토타입이라 결제 단계는 없습니다. 실제 서비스에서는 이 단계에서 결제하면 바로 다음 주부터 성과 추적이 이어집니다.',0));
+$('#proClose').onclick=closePro;
+$('#proGo').onclick=()=>{closePro();$('#plans').scrollIntoView({behavior:'smooth',block:'start'})};
+$('#proDim').addEventListener('click',e=>{if(e.target.id=='proDim')closePro()});
+addEventListener('keydown',e=>{if(e.key=='Escape'&&$('#proDim').classList.contains('on'))closePro()});
+
 /* ---- routing ---- */
 const R={dashboard:['dashboard','분석 대시보드'],'weak-peer':['weak','Weak Point · 타 장기숙박 대비','peer'],'weak-ai':['weak','Weak Point · AI 알고리즘 분석','ai'],report:['report','최종 분석 리포트'],sample:['sample','수정 샘플 페이지'],feedback:['feedback','월간 성과 리포트']};
 function route(){
   const h=location.hash.slice(1);
   if($('#paperDim').classList.contains('on')){$('#paperDim').classList.remove('on');document.body.style.overflow=''}
+  $('#proDim').classList.remove('on');
   if(!R[h]){document.body.classList.add('intro');if($('#dim').classList.contains('on'))return;resetStart();scrollTo(0,0);return}
   document.body.classList.remove('intro');
   const [pg,name,tab]=R[h];
@@ -1110,6 +1281,7 @@ function route(){
   if(tab){document.querySelectorAll('.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.t==tab));
     document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id=='p-'+tab));}
   $('#crumb').textContent=name;scrollTo(0,0);
+  if(pg=='feedback')drawFbChart();
 }
 addEventListener('hashchange',route);route();
 </script>
