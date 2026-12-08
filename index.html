@@ -458,6 +458,26 @@ table.wk tr.df td:first-child{color:var(--mu);font-weight:500}
   .plans{grid-template-columns:1fr}
   .plan{border-left:0;border-top:1px solid var(--line)}.plan:first-child{border-top:0}
 }
+
+/* ---------- 도시별 장기 기준 설정 ---------- */
+.rule{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:4px;font-size:12.5px;color:var(--mu)}
+.rule b{color:var(--ink2);font-weight:600}
+.lnk{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:600;color:var(--ac)}
+.lnk:hover{text-decoration:underline;text-underline-offset:2px}
+.cities{margin-top:16px;border-top:1px solid var(--line2)}
+.city{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line2)}
+.city .pick{flex:1;display:flex;align-items:center;gap:12px;text-align:left;padding:2px 0}
+.rd{width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--mu2);flex:none;transition:box-shadow .15s}
+.city.on .rd{box-shadow:inset 0 0 0 5px var(--ac)}
+.city .nm b{display:block;font-size:14px;font-weight:650}
+.city .nm small{font-size:12px;color:var(--mu)}
+.stp{display:flex;align-items:center;gap:6px}
+.stp button{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:15px;line-height:1;color:var(--ink2)}
+.stp button:hover:not(:disabled){border-color:var(--ink);color:var(--ink)}
+.stp button:disabled{opacity:.3;cursor:default}
+.stp output{min-width:46px;text-align:center;font-size:14px;font-weight:650}
+.modal .act-row.sp{justify-content:space-between}
+.modal .act-row.sp div{display:flex;gap:8px}
 </style>
 </head>
 <body class="intro">
@@ -479,6 +499,7 @@ table.wk tr.df td:first-child{color:var(--mu);font-weight:500}
     </form>
 
     <div id="startBody">
+      <div class="rule"><span>진단 기준</span><b id="ruleTxt"></b><button type="button" class="lnk" id="cfgBtn" aria-haspopup="dialog"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.5v1.8M8 12.7v1.8M1.5 8h1.8M12.7 8h1.8M3.4 3.4l1.3 1.3M11.3 11.3l1.3 1.3M3.4 12.6l1.3-1.3M11.3 4.7l1.3-1.3"/></svg>도시 설정</button></div>
       <div class="samples">
         <div class="t">예시 숙소로 해보기</div>
         <button type="button" data-u="airbnb.ca/rooms/demo-harbourfront">Harbourfront 1베드 콘도<small>최소 28박</small></button>
@@ -497,6 +518,17 @@ table.wk tr.df td:first-child{color:var(--mu);font-weight:500}
       <button class="x" id="pClose" type="button" aria-label="닫기"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button>
     </div>
     <div class="m-body" id="paperList"></div>
+  </div>
+</div>
+
+<div class="dim" id="cfgDim">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="cfgTitle">
+    <span class="tag mu">설정 · Config</span>
+    <h2 id="cfgTitle">도시별 장기숙박 기준</h2>
+    <p>판정 로직은 그대로 두고 도시별 기준만 바꿉니다. 고른 도시의 기준으로 최소 숙박일을 판정합니다.</p>
+    <div class="cities" role="radiogroup" aria-label="적용 도시" id="cfgList"></div>
+    <div class="act-row sp"><button class="btn sm ghost" id="cfgReset" type="button">기본값으로</button><div><button class="btn sm ghost" id="cfgCancel" type="button">취소</button><button class="btn sm" id="cfgSave" type="button">저장</button></div></div>
+    <p class="note">이 브라우저에만 저장됩니다 (시연용). 기본값: 토론토 28 · 뉴욕 30 · 시드니 21박</p>
   </div>
 </div>
 
@@ -911,7 +943,7 @@ async function runCheck(e){
   const rows=[...ck.children];rows[0].className='run';
   const [L]=await Promise.all([readPage('https://'+DEMO_HOST+key,DEMO[key]),wait(700)]);
   if(run!==runId)return;
-  const C=CITY[L.city],long=L.min>=C.min;
+  const C=CITY[cfg.city],long=L.min>=C.min;
   const steps=[
     [(a?'시연용 링크 → 가상 숙소 페이지 · ':'')+(L.live?'직접 읽음':'오프라인 · 미리 분석한 값'),true],
     [`${L.min}박 · ${C.name} 장기 기준 ${C.min}박 이상`,long],
@@ -931,6 +963,32 @@ function openModal(L,C){
   $('#dim').classList.add('on');$('#mClose').focus();
 }
 function closeModal(){$('#dim').classList.remove('on');resetStart();$('#url').select();$('#url').focus()}
+/* ---- 0-1. 도시별 장기 기준 설정 (Config) ---- */
+const CFG_DEF={city:'toronto',min:{toronto:28,newyork:30,sydney:21}};
+const PHASE={toronto:'Phase 1 · 현재 서비스 도시',newyork:'Phase 2 · 확장 예정',sydney:'Phase 2 · 확장 예정'};
+let cfg=JSON.parse(JSON.stringify(CFG_DEF)),draft=null,cfgBack=null;
+try{const sv=JSON.parse(localStorage.getItem('laeo-cfg'));if(sv&&CITY[sv.city])cfg={city:sv.city,min:{...CFG_DEF.min,...sv.min}}}catch(_){}
+function applyCfg(){
+  Object.keys(CITY).forEach(k=>CITY[k].min=cfg.min[k]);
+  $('#ruleTxt').textContent=`${CITY[cfg.city].name} · ${CITY[cfg.city].min}박 이상`;
+}
+function drawCfg(){
+  $('#cfgList').innerHTML=Object.keys(CITY).map(k=>{const on=draft.city==k,n=draft.min[k];
+    return `<div class="city ${on?'on':''}"><button type="button" class="pick" role="radio" aria-checked="${on}" data-k="${k}"><span class="rd"></span><span class="nm"><b>${CITY[k].name}</b><small>${PHASE[k]}</small></span></button>
+      <div class="stp"><button type="button" data-k="${k}" data-d="-1" aria-label="${CITY[k].name} 기준 1박 줄이기" ${n<=1?'disabled':''}>−</button><output aria-live="polite">${n}박</output><button type="button" data-k="${k}" data-d="1" aria-label="${CITY[k].name} 기준 1박 늘리기" ${n>=90?'disabled':''}>+</button></div></div>`}).join('');
+  $('#cfgList').querySelectorAll('.pick').forEach(b=>b.onclick=()=>{draft.city=b.dataset.k;drawCfg();$(`#cfgList .pick[data-k="${draft.city}"]`).focus()});
+  $('#cfgList').querySelectorAll('.stp button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;draft.min[k]=Math.min(90,Math.max(1,draft.min[k]+ +b.dataset.d));drawCfg();
+    const nb=$(`#cfgList .stp button[data-k="${k}"][data-d="${b.dataset.d}"]`);(nb.disabled?$(`#cfgList .pick[data-k="${k}"]`):nb).focus()});
+}
+function openCfg(){cfgBack=document.activeElement;draft=JSON.parse(JSON.stringify(cfg));drawCfg();$('#cfgDim').classList.add('on');$(`#cfgList .pick[data-k="${draft.city}"]`).focus()}
+function closeCfg(){$('#cfgDim').classList.remove('on');cfgBack&&cfgBack.focus()}
+$('#cfgBtn').onclick=openCfg;
+$('#cfgCancel').onclick=closeCfg;
+$('#cfgReset').onclick=()=>{draft=JSON.parse(JSON.stringify(CFG_DEF));drawCfg()};
+$('#cfgSave').onclick=()=>{cfg=draft;try{localStorage.setItem('laeo-cfg',JSON.stringify(cfg))}catch(_){};applyCfg();closeCfg();setMsg(`진단 기준을 ${CITY[cfg.city].name} · ${CITY[cfg.city].min}박 이상으로 바꿨습니다.`)};
+$('#cfgDim').addEventListener('click',e=>{if(e.target.id=='cfgDim')closeCfg()});
+addEventListener('keydown',e=>{if(e.key=='Escape'&&$('#cfgDim').classList.contains('on'))closeCfg()});
+applyCfg();
 $('#urlForm').addEventListener('submit',runCheck);
 $('#url').addEventListener('input',()=>{if($('#msg').textContent)setMsg('')});
 document.querySelectorAll('.samples button').forEach(b=>b.onclick=()=>{$('#url').value=b.dataset.u;$('#urlForm').requestSubmit()});
