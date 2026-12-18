@@ -578,7 +578,7 @@ table.wk tr.df td:first-child{color:var(--mu);font-weight:500}
 <div class="main">
   <header class="top">
     <div class="crumb">리포트<span>/</span>Harbourfront 1베드<span>/</span><b id="crumb">분석 대시보드</b></div>
-    <div class="scope">토픽 6 · 프롬프트 60 · LLM 3 · 답변 180 · 주 1회</div>
+    <div class="scope">Pro 체험 · 프롬프트 180개 (60×3) · 토픽 6 · 주 1회</div>
     <span class="tag ex">예시값 · PoC 전</span>
   </header>
 
@@ -824,7 +824,7 @@ table.wk tr.df td:first-child{color:var(--mu);font-weight:500}
 
 <!-- ======================= 5. 성과 피드백 ======================= -->
 <section class="page" id="feedback">
-  <div class="eyebrow">4. 성과 피드백 · 월간 성과 리포트 · 무료 체험 1개월</div>
+  <div class="eyebrow">4. 성과 피드백 · 월간 성과 리포트 · Pro 무료 체험 1개월</div>
   <h1>숙소 소개 수정 1개월 후, AI 노출률은 <mark class="p">8.3% → 11.7%(+3.4%p)</mark>로, 월 환산 매출은 <mark class="p">$875 → $978(+$103)</mark>로 상승 예상됩니다.</h1>
   <p class="lede">개선 전(최근 8주 기록 기준)과 개선 후 1개월간의 변화를 주 단위로 예측해 비교한 시뮬레이션 결과입니다.</p>
 
@@ -867,12 +867,12 @@ table.wk tr.df td:first-child{color:var(--mu);font-weight:500}
   </div>
 
   <div class="sec" id="plans">
-    <div class="sec-h"><div><h2>성과 추적은 유료 기능입니다</h2><div class="sub">지금 보는 1개월 비교는 무료 체험 범위입니다. 3개월 이후 추세와 주간 AI 노출 추적은 Pro에서 이어집니다</div></div></div>
+    <div class="sec-h"><div><h2>성과 추적은 유료 기능입니다</h2><div class="sub">지금 보는 진단과 1개월 비교는 Pro 무료 체험 범위입니다. 체험이 끝난 뒤 월 4회(주 1회) 재진단과 3개월 이후 추세는 Pro 구독으로 이어집니다</div></div></div>
     <div class="box">
       <div class="plans">
-        <div class="plan"><div class="h">무료</div><div class="pr"><b>C$0</b></div><ul><li>숙소 진단 최초 1회, 숙소 1개</li><li>프롬프트 60개 (20×3)</li></ul><button class="btn sm ghost" type="button" disabled>이용 중</button></div>
+        <div class="plan"><div class="h">무료</div><div class="pr"><b>C$0</b></div><ul><li>숙소 진단 최초 1회, 숙소 1개</li><li>프롬프트 60개 (20×3)</li></ul><button class="btn sm ghost" type="button" disabled>체험 후 기본 요금제</button></div>
         <div class="plan"><div class="h">Basic</div><div class="pr"><b>C$15</b>/ 월</div><ul><li>숙소 진단 월 1회, 숙소 1개</li><li>프롬프트 60개 (20×3)</li><li>To-be 개선 화면 제공</li></ul><button class="btn sm ghost" type="button" data-plan="Basic">Basic 시작하기</button></div>
-        <div class="plan rec"><div class="h">Pro<span class="tag ac">추천</span></div><div class="pr"><b>C$29</b>/ 월</div><ul><li>숙소 진단 월 4회, 숙소 2개까지</li><li>프롬프트 180개 (60×3)</li><li>경쟁 숙소 순위 제공</li><li>To-be 개선 화면 제공</li><li>예상 클릭률 제공</li></ul><button class="btn sm ac" type="button" data-plan="Pro">Pro 시작하기</button></div>
+        <div class="plan rec"><div class="h">Pro<span class="tag ac">추천</span><span class="tag mu">체험 중</span></div><div class="pr"><b>C$29</b>/ 월</div><ul><li>숙소 진단 월 4회, 숙소 2개까지</li><li>프롬프트 180개 (60×3)</li><li>경쟁 숙소 순위 제공</li><li>To-be 개선 화면 제공</li><li>예상 클릭률 제공</li></ul><button class="btn sm ac" type="button" data-plan="Pro">Pro 구독 이어가기</button></div>
         <div class="plan"><div class="h">Enterprise</div><div class="pr"><b>C$99</b>/ 월</div><ul><li>숙소 진단 월 30회, 숙소 수 무제한</li><li>프롬프트 180개 (60×3)</li><li>경쟁 숙소 순위 제공</li><li>To-be 개선 화면 제공 및 콘텐츠 수정</li><li>예상 매출 및 클릭률 제공</li></ul><button class="btn sm ghost" type="button" data-plan="Enterprise">문의하기</button></div>
       </div>
       <div class="roi">이 숙소의 1개월 추가 월환산 매출 <b>+$103</b><span>Pro 구독료 C$29의 3.6배</span></div>
@@ -1318,8 +1318,8 @@ function openPro(title,desc,go){
   $('#proDim').classList.add('on');$('#proClose').focus();
 }
 function closePro(){$('#proDim').classList.remove('on');proBack&&proBack.focus()}
-$('#fbPeriod').querySelectorAll('button.lock').forEach(b=>b.onclick=()=>openPro(`${b.dataset.l} 추세는 Pro에서 볼 수 있습니다`,'무료 체험은 수정 후 1개월까지만 비교합니다. Pro를 구독하면 주간 AI 노출 추적이 계속되고, 3·6·12개월 동안 매출·검색 클릭률·AI 노출률이 어떻게 바뀌는지 볼 수 있습니다.',1));
-document.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>openPro(`${b.dataset.plan} ${b.dataset.plan=='Enterprise'?'문의':'구독 시작'}`,'시연용 프로토타입이라 결제 단계는 없습니다. 실제 서비스에서는 이 단계에서 결제하면 바로 다음 주부터 성과 추적이 이어집니다.',0));
+$('#fbPeriod').querySelectorAll('button.lock').forEach(b=>b.onclick=()=>openPro(`${b.dataset.l} 추세는 Pro 구독에서 볼 수 있습니다`,'Pro 무료 체험은 수정 후 1개월까지 비교합니다. 구독을 이어가면 월 4회(주 1회) 재진단으로 3·6·12개월 동안 매출·검색 클릭률·AI 노출률이 어떻게 바뀌는지 볼 수 있습니다.',1));
+document.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>openPro(`${b.dataset.plan} ${b.dataset.plan=='Enterprise'?'문의':b.dataset.plan=='Pro'?'구독 이어가기':'구독 시작'}`,'시연용 프로토타입이라 결제 단계는 없습니다. 실제 서비스에서는 결제하면 다음 주 진단부터 바로 이어집니다.',0));
 $('#proClose').onclick=closePro;
 $('#proGo').onclick=()=>{closePro();$('#plans').scrollIntoView({behavior:'smooth',block:'start'})};
 $('#proDim').addEventListener('click',e=>{if(e.target.id=='proDim')closePro()});
